@@ -77,6 +77,8 @@ export type GermanyView = {
   lastCompleteDayKey: string;
   homeDayPanel: HomeDayPanelData | null;
   kopfDay: ResidualDay | null;
+  /** Up to 7 recent Berlin days up to the focal day (for the homepage observed 7-day chart). */
+  recentDays?: ResidualDay[];
   /** Day-ahead quarter-hours of the day this view narrates. Empty when the feed has none. */
   preisTag: PreisTick[];
 };
@@ -404,6 +406,9 @@ export async function loadGermanyView(
     lastCompleteDayKey,
     homeDayPanel,
     kopfDay,
+    recentDays: days
+      .filter((d) => d.dateBerlin <= (chosen?.day.dateBerlin ?? homeTagesDayKey))
+      .slice(-7),
     preisTag: berlinDayPrices(
       mergeDayAheadPrices(priceRange.prices, price.prices),
       path === "/" ? homeTagesDayKey : (chosen?.day.dateBerlin ?? homeTagesDayKey),

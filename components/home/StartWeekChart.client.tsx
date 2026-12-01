@@ -63,7 +63,7 @@ export function StartWeekChart({
 
   const W = 920;
   const H = 224;
-  const pad = { top: 20, right: 16, bottom: 30, left: 44 };
+  const pad = { top: 20, right: 16, bottom: 30, left: 58 };
   const plotW = W - pad.left - pad.right;
   const plotH = H - pad.top - pad.bottom;
 

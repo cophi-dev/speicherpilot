@@ -185,8 +185,11 @@ export async function loadCompleteTagPageModel(
     startHero,
     startKarte: opts.isStartSurface ? loadStartKartePreviewData() : null,
     startWeekDays: opts.isStartSurface
-      ? loadTagRollSnapshot()
-          .days.filter((d) => d.dateBerlin <= datum)
+      ? (view.recentDays && view.recentDays.length >= 2
+          ? view.recentDays
+          : loadTagRollSnapshot().days
+        )
+          .filter((d) => d.dateBerlin <= datum)
           .slice(-7)
       : undefined,
     fleetSoGerechnet:

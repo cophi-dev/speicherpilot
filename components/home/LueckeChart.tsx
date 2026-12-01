@@ -317,6 +317,7 @@ export function LueckeChart({
                   textAnchor="start"
                   className="v4-luecke-axis num"
                   fontSize={10}
+                  style={{ paintOrder: "stroke", stroke: "var(--bg)", strokeWidth: 3 }}
                 >
                   {gw}
                   {"\u00a0"}GW
