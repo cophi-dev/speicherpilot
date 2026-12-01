@@ -463,11 +463,24 @@ export function TagPageV4({
     return null;
   }
   const weekDays = startWeekDays && startWeekDays.length > 0 ? startWeekDays : [day];
+  const hasSurplusYesterday = (record.surplusGwh ?? 0) >= 0.05;
+  const surplusGwhText = hasSurplusYesterday
+    ? `${formatQuantity(record.surplusGwh ?? 0, "de", 1)}\u00a0GWh`
+    : null;
   const peakGwText =
     record.eveningPeakGw != null
       ? `${formatQuantity(record.eveningPeakGw, "de", 1)}\u00a0GW`
       : null;
   const peakAtText = record.eveningPeakAt ? `${record.eveningPeakAt}\u00a0Uhr` : null;
+  const startFoldHeadline = surplusGwhText
+    ? `${surplusGwhText} Wind- und Solar-Überschuss gestern`
+    : peakGwText
+      ? `${peakGwText} Restlastspitze gestern${peakAtText ? ` um ${peakAtText}` : ""}`
+      : "Restlast im deutschen Stromnetz";
+  const hasMarketSpread = record.pmin != null && record.pmax != null;
+  const spreadVal = hasMarketSpread
+    ? (record.spread ?? Math.max(0, record.pmax! - record.pmin!))
+    : null;
   const startMonthHref = `/monat/${dayKey.slice(0, 7)}`;
   const startStand = kopfDataStand(dayKey, todayKey, dataStand);
   return (
@@ -491,20 +504,33 @@ export function TagPageV4({
                 Beobachtung · Letzte 7{"\u00a0"}Tage · Stand {startStand}
               </p>
               <h1 id="start-observed-h1" className="v4-h1 v4-start-h1">
-                {peakGwText
-                  ? `${peakGwText} Restlastspitze gestern${peakAtText ? ` um ${peakAtText}` : ""}`
-                  : "Restlast im deutschen Stromnetz"}
+                {startFoldHeadline}
               </h1>
               <p className="v4-subline v4-start-lead">
-                Beobachteter Verlauf aus öffentlichen Viertelstundendaten (Energy-Charts / SMARD) — wo
-                Batteriespeicher das Netz entlasten statt belasten.
+                Beobachteter Verlauf aus öffentlichen Viertelstundendaten (Energy-Charts / SMARD).
+                Wo Batteriespeicher das Netz entlasten statt belasten.
               </p>
               <StartWeekChart
                 days={weekDays}
                 yesterdayKey={dayKey}
                 peakGw={record.eveningPeakGw ?? null}
                 peakAt={record.eveningPeakAt ?? null}
+                surplusGwh={record.surplusGwh ?? 0}
               />
+              {hasMarketSpread && spreadVal != null ? (
+                <p className="v4-week-market-strip num" data-testid="start-market-strip">
+                  <span>
+                    Day-Ahead gestern (SMARD): {formatQuantity(record.pmin!, "de", 0)} bis{" "}
+                    {formatQuantity(record.pmax!, "de", 0)}
+                    {"\u00a0"}€/MWh · Spread {formatQuantity(spreadVal, "de", 0)}
+                    {"\u00a0"}€/MWh
+                    {(record.negH ?? 0) > 0
+                      ? ` · ${formatQuantity(record.negH!, "de", 1)}\u00a0h negativ`
+                      : ""}
+                  </span>
+                  <span className="v4-week-click-hint">Tag im Graph anklicken für Details</span>
+                </p>
+              ) : null}
             </div>
           </section>
 

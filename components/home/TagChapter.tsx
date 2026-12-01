@@ -72,7 +72,7 @@ export function TagChapter({
         )}
       </div>
       <div className="v4-content v4-luecke-wrap">
-        <LueckeChart slots={day.slots} peakGw={peakGw} peakAt={peakAt} />
+        <LueckeChart slots={day.slots} peakGw={peakGw} peakAt={peakAt} hideCompactPeakBanner={compactStart} />
         <GraphScopeMeta />
       </div>
       {showPreisFenster && prices.length >= 2 ? (

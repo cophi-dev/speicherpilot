@@ -139,10 +139,12 @@ export function LueckeChart({
   slots,
   peakGw,
   peakAt,
+  hideCompactPeakBanner = false,
 }: {
   slots: ResidualSlot[];
   peakGw: number | null;
   peakAt: string | null;
+  hideCompactPeakBanner?: boolean;
 }) {
   const patternId = useId();
   const shellRef = useRef<HTMLDivElement>(null);
@@ -435,7 +437,7 @@ export function LueckeChart({
           02:00–02:45 ist entfallen.
         </p>
       ) : null}
-      {compact || !wideFrame ? (
+      {!hideCompactPeakBanner && (compact || !wideFrame) ? (
         <div className="v4-luecke-compact-foot">
           {peakGw !== null ? (
             <figcaption className="v4-luecke-peak-banner num">

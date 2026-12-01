@@ -62,7 +62,12 @@ export function ChartTooltipPanel({
         </p>
       ) : (
         <p className="v4-chart-tooltip num v4-chart-tooltip-hint muted" aria-live="polite">
-          {hint ?? "Tippen oder Zeiger über den Graph · Pfeiltasten für den nächsten Punkt"}
+          {hint ?? (
+            <>
+              Tippen oder Zeiger über den Graph
+              <span className="v4-chart-kbd-hint"> · Pfeiltasten für den nächsten Punkt</span>
+            </>
+          )}
         </p>
       )}
     </div>

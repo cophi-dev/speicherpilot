@@ -2,7 +2,7 @@
 
 import { useId, useMemo } from "react";
 
-import { formatDeGw } from "@/lib/displayUnitFormat";
+import { formatDeGw, formatDeGwh } from "@/lib/displayUnitFormat";
 import type { ResidualDay } from "@/lib/windSolarResidual";
 
 const NBSP = "\u00a0";
@@ -28,11 +28,13 @@ export function StartWeekChart({
   yesterdayKey,
   peakGw,
   peakAt,
+  surplusGwh = 0,
 }: {
   days: ResidualDay[];
   yesterdayKey: string;
   peakGw: number | null;
   peakAt: string | null;
+  surplusGwh?: number;
 }) {
   const patternId = useId();
   const visibleDays = useMemo(() => days.slice(-7), [days]);
@@ -101,19 +103,27 @@ export function StartWeekChart({
   const yestX0 = yestStartIdx >= 0 ? xAt(yestStartIdx) : xAt(Math.max(0, points.length - 24));
   const yestX1 = xAt(points.length - 1);
 
-  // Peak marker inside "Gestern"
+  const hasSurplus = surplusGwh >= 0.05;
+
+  // Peak marker inside "Gestern" (either peak surplus on surplus days or peak residual load)
   let peakIdx = points.length - 1;
-  let bestResidual = -1;
+  let bestVal = -Infinity;
   for (let i = Math.max(0, yestStartIdx); i < points.length; i += 1) {
-    const r = points[i]!.loadGw - points[i]!.wsGw;
-    if (r > bestResidual) {
-      bestResidual = r;
+    const val = hasSurplus
+      ? points[i]!.wsGw - points[i]!.loadGw
+      : points[i]!.loadGw - points[i]!.wsGw;
+    if (val > bestVal) {
+      bestVal = val;
       peakIdx = i;
     }
   }
   const peakPt = points[peakIdx]!;
   const peakX = xAt(peakIdx);
-  const peakLabelText = peakGw != null ? formatDeGw(peakGw, 1) : formatDeGw(bestResidual, 1);
+  const peakLabelText = hasSurplus
+    ? formatDeGwh(surplusGwh, 1)
+    : peakGw != null
+      ? formatDeGw(peakGw, 1)
+      : formatDeGw(Math.max(0, bestVal), 1);
 
   const dayCount = visibleDays.length;
   const dayColW = plotW / Math.max(1, dayCount);
@@ -131,8 +141,11 @@ export function StartWeekChart({
           <span className="v4-week-swatch v4-week-swatch-gap" /> Restlast
         </span>
         <span className="v4-week-legend-item">
-          <span className="v4-week-swatch v4-week-swatch-yest" /> Gestern ({peakLabelText}
-          {peakAt ? ` · ${peakAt}${NBSP}Uhr` : ""})
+          <span className="v4-week-swatch v4-week-swatch-yest" /> Gestern (
+          {hasSurplus
+            ? `${peakLabelText} Überschuss`
+            : `${peakLabelText}${peakAt ? ` · ${peakAt}${NBSP}Uhr` : ""}`}
+          )
         </span>
       </div>
 
@@ -140,7 +153,11 @@ export function StartWeekChart({
         viewBox={`0 0 ${W} ${H}`}
         className="v4-week-svg"
         role="img"
-        aria-label={`Beobachteter 7-Tage-Verlauf von Verbrauch, Wind und Sonne sowie Restlast in Deutschland. Gestern Restlastspitze ${peakLabelText}.`}
+        aria-label={
+          hasSurplus
+            ? `Beobachteter 7-Tage-Verlauf von Verbrauch, Wind und Sonne sowie Restlast in Deutschland. Gestern ${peakLabelText} Wind- und Solar-Überschuss.`
+            : `Beobachteter 7-Tage-Verlauf von Verbrauch, Wind und Sonne sowie Restlast in Deutschland. Gestern Restlastspitze ${peakLabelText}.`
+        }
       >
         <defs>
           <pattern id={patternId} width={6} height={6} patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -171,51 +188,79 @@ export function StartWeekChart({
           );
         })}
 
-        {/* Vertical day dividers + labels */}
+        {/* Vertical day dividers + clickable day columns */}
         {visibleDays.map((d, i) => {
           const xStart = pad.left + i * dayColW;
           const xCenter = xStart + dayColW / 2;
           const isYest = d.dateBerlin === yesterdayKey;
+          const label = shortDayLabel(d.dateBerlin, isYest);
           return (
             <g key={d.dateBerlin}>
               {i > 0 ? (
                 <line x1={xStart} x2={xStart} y1={pad.top} y2={pad.top + plotH} className="v4-luecke-grid" />
               ) : null}
-              <text
-                x={xCenter}
-                y={H - 8}
-                textAnchor="middle"
-                className={`v4-luecke-axis num${isYest ? " v4-week-yest-label" : ""}`}
-                fontSize={11}
-                fontWeight={isYest ? 700 : 400}
+              <a
+                href={`/tag/${d.dateBerlin}`}
+                className="v4-week-day-link"
+                aria-label={`Tag ${d.dateBerlin} im Detail öffnen`}
               >
-                {shortDayLabel(d.dateBerlin, isYest)}
-              </text>
+                <rect
+                  x={xStart}
+                  y={pad.top}
+                  width={dayColW}
+                  height={plotH + pad.bottom}
+                  className="v4-week-day-hit"
+                />
+                <text
+                  x={xCenter}
+                  y={H - 8}
+                  textAnchor="middle"
+                  className={`v4-luecke-axis num${isYest ? " v4-week-yest-label" : ""}`}
+                  fontSize={11}
+                  fontWeight={isYest ? 700 : 400}
+                >
+                  {label}
+                </text>
+              </a>
             </g>
           );
         })}
 
-        <path d={wsArea} className="v4-luecke-ws-fill" />
-        <path d={wsLine} className="v4-luecke-ws-line" fill="none" strokeWidth={1.6} />
-        <path d={gapArea} fill={`url(#${patternId})`} className="v4-luecke-gap" />
-        <path d={loadLine} className="v4-luecke-load" fill="none" strokeWidth={1.9} />
+        <path d={wsArea} className="v4-luecke-ws-fill" style={{ pointerEvents: "none" }} />
+        <path d={wsLine} className="v4-luecke-ws-line" fill="none" strokeWidth={1.6} style={{ pointerEvents: "none" }} />
+        <path d={gapArea} fill={`url(#${patternId})`} className="v4-luecke-gap" style={{ pointerEvents: "none" }} />
+        <path d={loadLine} className="v4-luecke-load" fill="none" strokeWidth={1.9} style={{ pointerEvents: "none" }} />
 
-        {/* Peak residual bar on Gestern */}
+        {/* Dynamic peak/surplus marker on Gestern */}
         <line
           x1={peakX}
           x2={peakX}
           y1={yAt(peakPt.wsGw)}
           y2={yAt(peakPt.loadGw)}
-          className="v4-luecke-peak-line"
+          className={hasSurplus ? "v4-week-surplus-line" : "v4-luecke-peak-line"}
           strokeWidth={2.4}
+          style={{ pointerEvents: "none" }}
         />
-        <circle cx={peakX} cy={yAt(peakPt.loadGw)} r={4} className="v4-luecke-peak-dot" />
-        <circle cx={peakX} cy={yAt(peakPt.wsGw)} r={4} className="v4-luecke-peak-dot" />
+        <circle
+          cx={peakX}
+          cy={yAt(peakPt.loadGw)}
+          r={4}
+          className={hasSurplus ? "v4-week-surplus-dot" : "v4-luecke-peak-dot"}
+          style={{ pointerEvents: "none" }}
+        />
+        <circle
+          cx={peakX}
+          cy={yAt(peakPt.wsGw)}
+          r={4}
+          className={hasSurplus ? "v4-week-surplus-dot" : "v4-luecke-peak-dot"}
+          style={{ pointerEvents: "none" }}
+        />
         <text
           x={peakX - 8}
-          y={Math.max(pad.top + 13, yAt(peakPt.loadGw) - 6)}
+          y={Math.max(pad.top + 13, yAt(Math.max(peakPt.loadGw, peakPt.wsGw)) - 6)}
           textAnchor="end"
-          className="v4-week-peak-callout num"
+          className={`v4-week-peak-callout num${hasSurplus ? " is-surplus" : ""}`}
+          style={{ pointerEvents: "none" }}
         >
           {peakLabelText}
         </text>

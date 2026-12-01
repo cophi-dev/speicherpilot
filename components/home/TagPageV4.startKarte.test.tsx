@@ -202,11 +202,14 @@ describe("TagPageV4: `/` (isStartSurface) vs `/tag/<datum>`", () => {
     expect(tagesverlauf!.compareDocumentPosition(linkzeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(linkzeile.compareDocumentPosition(fussnote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    // Fold: Beobachteter 7-Tage-Graph (kein 31-Tage-Streifen, kein Euro)
+    // Fold: Beobachteter 7-Tage-Graph (kein 31-Tage-Streifen, klickbare Tage, beobachteter Day-Ahead-Spread)
     expect(screen.getByTestId("start-week-chart")).toBeInTheDocument();
     expect(kopf!.querySelector(".v4-start-rang-wrap")).toBeNull();
     expect(kopf!.textContent).toContain("58,2\u00a0GW Restlastspitze gestern");
-    expect(kopf!.textContent).not.toContain("€");
+    expect(kopf!.querySelector(`a[href="/tag/${dayKey}"]`)).toBeInTheDocument();
+    const marketStrip = screen.getByTestId("start-market-strip");
+    expect(marketStrip.textContent).toContain("Day-Ahead gestern (SMARD):");
+    expect(marketStrip.textContent).toContain("115\u00a0€/MWh");
 
     // Modellschätzung-Streifen mit Badge + 2 CTAs
     expect(screen.getByTestId("start-modell-badge").textContent).toBe("Modellschätzung");

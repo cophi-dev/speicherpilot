@@ -12435,8 +12435,65 @@ table.sr-only-focusable:focus-within {
   flex-shrink: 0;
 }
 
-@media (hover: none) {
-  .v4-luecke-figure :global(.v4-chart-hint) {
+.v4-modell-strip .v4-start-context {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: hsl(var(--muted-foreground));
+}
+
+.v4-week-day-link {
+  cursor: pointer;
+}
+
+.v4-week-day-hit {
+  fill: transparent;
+  transition: fill 120ms ease;
+}
+
+.v4-week-day-link:hover .v4-week-day-hit,
+.v4-week-day-link:focus-visible .v4-week-day-hit {
+  fill: rgba(15, 23, 42, 0.045);
+}
+
+.v4-week-day-link:hover .v4-luecke-axis,
+.v4-week-day-link:focus-visible .v4-luecke-axis {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.v4-week-surplus-line {
+  stroke: #0f766e;
+}
+
+.v4-week-surplus-dot {
+  fill: #0f766e;
+}
+
+.v4-week-peak-callout.is-surplus {
+  fill: #0f766e;
+}
+
+.v4-week-market-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin: 0.65rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--linie);
+  font-size: 0.8rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.v4-week-click-hint {
+  font-size: 0.74rem;
+  opacity: 0.85;
+}
+
+@media (hover: none), (max-width: 720px) {
+  .v4-chart-kbd-hint {
     display: none;
   }
 }
