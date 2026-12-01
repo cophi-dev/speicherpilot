@@ -157,11 +157,24 @@ export function StartWochenGraph({
       <p id="start-wochen-readout" className={`num ${styles.readout}`}>
         {activeReadout ?? defaultReadout}
       </p>
+      <div className={styles.weekPlot}>
+        <span className={styles.yUnit}>GW</span>
+        <div className={styles.yTicks} aria-hidden="true">
+          {[80, 60, 40, 20, 0].map((gw) => (
+            <span
+              key={gw}
+              className={styles.yTick}
+              style={{ top: `${(yOf(gw) / VH) * 100}%` }}
+            >
+              {gw}
+            </span>
+          ))}
+        </div>
       <svg
         viewBox={`0 0 ${VW} ${VH}`}
         className={styles.weekSvg}
         role="img"
-        aria-label="Beobachteter Verlauf der letzten sieben Tage: Verbrauch, Wind und Sonne, Restlast"
+        aria-label="Beobachteter Verlauf der letzten sieben Tage in Gigawatt: Verbrauch, Wind und Sonne, Restlast"
         onPointerDown={onPointer}
         onPointerMove={onPointer}
         onPointerLeave={() => setActive(null)}
@@ -172,18 +185,14 @@ export function StartWochenGraph({
           </pattern>
         </defs>
         {[0, 20, 40, 60, 80].map((gw) => (
-          <g key={gw}>
-            <line
-              x1={PAD.left}
-              x2={VW - PAD.right}
-              y1={yOf(gw)}
-              y2={yOf(gw)}
-              className={styles.gridLine}
-            />
-            <text x={PAD.left - 6} y={yOf(gw) + 3} textAnchor="end" className={styles.axis}>
-              {gw}
-            </text>
-          </g>
+          <line
+            key={gw}
+            x1={PAD.left}
+            x2={VW - PAD.right}
+            y1={yOf(gw)}
+            y2={yOf(gw)}
+            className={styles.gridLine}
+          />
         ))}
         <rect
           x={PAD.left + 6 * DAY_W}
@@ -216,22 +225,27 @@ export function StartWochenGraph({
             <circle cx={yesterdayPeak.x} cy={yesterdayPeak.y} r={3.2} className="v4-luecke-peak-dot" />
           </g>
         ) : null}
-        {week.map((day, i) => {
-          const label = i === 6 ? "Gestern" : day ? weekdayShort(day.dateBerlin, "de") : "";
-          if (!label) return null;
-          return (
-            <text
-              key={`lbl-${i}`}
-              x={PAD.left + (i + 0.5) * DAY_W}
-              y={VH - 8}
-              textAnchor="middle"
-              className={i === 6 ? styles.dayLabelYesterday : styles.dayLabel}
-            >
-              {label}
-            </text>
-          );
-        })}
       </svg>
+        <div className={styles.xTicks} aria-hidden="true">
+          {week.map((day, i) => {
+            const label = i === 6 ? "Gestern" : day ? weekdayShort(day.dateBerlin, "de") : "";
+            if (!label) return null;
+            return (
+              <span
+                key={`lbl-${i}`}
+                className={i === 6 ? `${styles.xTick} ${styles.xTickYesterday}` : styles.xTick}
+                style={{
+                  left: `${((PAD.left + (i + 0.5) * DAY_W) / VW) * 100}%`,
+                  top: `${((VH - 8) / VH) * 100}%`,
+                  transform: "translate(-50%, -50%)",
+                }}
+              >
+                {label}
+              </span>
+            );
+          })}
+        </div>
+      </div>
       <p className={styles.meta}>
         Deutschlandweite Bilanz, beobachtete Netzdaten · keine lokale Engpassbetrachtung.
       </p>
