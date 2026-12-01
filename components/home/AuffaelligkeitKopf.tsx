@@ -24,6 +24,7 @@ import { nationalFleetMonthAvailable, type NationalFleetFactor, type NationalFle
 import { MarktInsightsBlock } from "@/components/home/MarktInsightsBlock";
 import { StartKarteSektion } from "@/components/home/StartKarteSektion";
 import { StartWeekChart } from "@/components/home/StartWeekChart.client";
+import { BkgKurz } from "@/components/bess-netzbetreiber/KarteQuellen";
 import type { StartKartePreviewData } from "@/lib/bessKarte3d/types";
 import type { MarktInsight } from "@/lib/marktInsights";
 import { formatPreisSpanne, type PreisTick } from "@/lib/preisFenster";
@@ -520,9 +521,6 @@ export function TagPageV4({
                     <span className="v4-modell-badge num" data-testid="start-modell-badge">
                       Modellschätzung
                     </span>
-                    <span className="v4-modell-scope num">
-                      Nationale Bilanz · keine lokale Engpassprüfung
-                    </span>
                   </div>
                   <h2 id="start-modell-title" className="v4-modell-title">
                     {startHero.answerSentence}
@@ -530,14 +528,6 @@ export function TagPageV4({
                       ? ` ${startHero.bigNumber.value}\u00a0${startHero.bigNumber.unit}`
                       : ""}
                   </h2>
-                  <p className="v4-modell-kern num">{startHero.kernLine}</p>
-                  <p className="v4-subline v4-start-context">
-                    {startHero.contextBeforeMethodik}
-                    <Link href={startHero.contextMethodikHref} className="v4-inline-link">
-                      {startHero.contextMethodikLabel}
-                    </Link>
-                    {startHero.contextAfterMethodik}
-                  </p>
                 </div>
                 <div className="v4-modell-strip-actions">
                   <Link href={`/tag/${dayKey}`} className="v4-btn-primary">
@@ -589,17 +579,33 @@ export function TagPageV4({
               Methodik
             </Link>
           </nav>
-          <p className="v4-content v4-start-footnote num" data-testid="start-quellen-fussnote">
-            Quelle: Energy-Charts / SMARD, CC BY 4.0 ·{" "}
-            <Link
-              href="/methodik#quellen"
-              className="v4-text-link"
-              aria-label="Methodik und Quellen"
-            >
-              Methodik
-            </Link>
-            .
-          </p>
+          <div className="v4-content v4-start-footnote num" data-testid="start-quellen-fussnote">
+            <p>
+              Quelle: Energy-Charts / SMARD, CC BY 4.0 · Stand {startStand}
+              {startKarte?.stichtag
+                ? ` · MaStR ${/^\d{4}-\d{2}-\d{2}$/.test(startKarte.stichtag) ? startKarte.stichtag.replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3.$2.$1") : startKarte.stichtag}`
+                : ""}
+              {" · "}
+              <Link
+                href="/methodik#quellen"
+                className="v4-text-link"
+                aria-label="Methodik und Quellen"
+              >
+                Methodik
+              </Link>
+              .
+            </p>
+            <BkgKurz />
+          </div>
+          <details className="v4-content v4-start-annahmen" data-testid="start-annahmen">
+            <summary>Annahmen &amp; Grenzen</summary>
+            <p>
+              Modellbasis ist eine Referenzflotte von 4,64&nbsp;GW / 8,15&nbsp;GWh, nicht der
+              MaStR-Bestand in der Karte. Der Lauf folgt der tatsächlichen Quelle (Monatslauf
+              behält den Speicherstand über Mitternacht). Methodik und Grenzen stehen in der{" "}
+              <Link href="/methodik">Methodik</Link>.
+            </p>
+          </details>
         </>
       ) : (
         <>

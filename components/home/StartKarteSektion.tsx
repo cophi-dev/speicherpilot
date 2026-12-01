@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { BkgKurz } from "@/components/bess-netzbetreiber/KarteQuellen";
 import { StartKarteCanvas3d } from "@/components/home/StartKarteCanvas3d.client";
 import styles from "@/components/home/StartKarteSektion.module.css";
 import {
@@ -87,13 +86,11 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
             {NBSP}GW Großspeicher?
           </h2>
           <p className={styles.subline}>
-            {nLabel} Speicher ab 1{NBSP}MW an {lokLabel} Lokationen, MaStR-Stand {stichtagDe}. Wo
-            2025 am meisten EE-Strom abgeregelt wurde, stehen nicht automatisch die meisten
-            Speicher.
+            {nLabel} Speicher ab 1{NBSP}MW an {lokLabel} Lokationen, MaStR-Stand {stichtagDe}.
           </p>
           <div className={styles.ctaRow}>
             <Link href="/netzbetreiber" className={`v4-text-link ${styles.ctaLink}`}>
-              Zur Karte
+              Zur BESS-Karte
               <span aria-hidden="true">{"\u00a0"}→</span>
             </Link>
           </div>
@@ -107,9 +104,6 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
             <span className={styles.mwLegendItem}>
               <span className={styles.mwDotLg} aria-hidden="true" /> 50+{NBSP}MW
             </span>
-          </div>
-          <div className={styles.bkgDesktop}>
-            <BkgKurz className={`${styles.bkgLine} num`} />
           </div>
         </div>
 
@@ -127,7 +121,7 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
           <Link
             href="/netzbetreiber"
             className={styles.previewMobile}
-            aria-label={`${mapAriaLabel} Zur Karte.`}
+            aria-label={`${mapAriaLabel} Zur BESS-Karte.`}
           >
             <svg
               viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -174,9 +168,6 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
             </svg>
           </Link>
 
-          <figcaption className={styles.bkgMobile}>
-            <BkgKurz className={`${styles.bkgLine} num`} />
-          </figcaption>
         </figure>
       </div>
     </section>

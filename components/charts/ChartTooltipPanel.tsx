@@ -12,11 +12,13 @@ export function ChartTooltipPanel({
   timeLabel,
   rows,
   hint,
+  showIdleHint = true,
   testId = "chart-tooltip",
 }: {
   timeLabel?: string | null;
   rows: ChartTooltipRow[] | null;
   hint?: ReactNode;
+  showIdleHint?: boolean;
   testId?: string;
 }) {
   const liveRef = useRef<HTMLDivElement>(null);
@@ -43,9 +45,15 @@ export function ChartTooltipPanel({
 
   const style: CSSProperties | undefined = shift !== 0 ? { transform: `translateX(${shift}px)` } : undefined;
 
+  const liveRows = rows ?? [];
+  const hasRows = liveRows.length > 0;
+  if (!hasRows && !showIdleHint) {
+    return null;
+  }
+
   return (
     <div className="v4-chart-tooltip-shell" style={style} ref={liveRef}>
-      {rows && rows.length > 0 ? (
+      {hasRows ? (
         <p className="v4-chart-tooltip num" role="status" aria-live="polite" data-testid={testId}>
           {timeLabel ? (
             <>
@@ -53,7 +61,7 @@ export function ChartTooltipPanel({
               {" · "}
             </>
           ) : null}
-          {rows.map((row, i) => (
+          {liveRows.map((row, i) => (
             <span key={row.label}>
               {i > 0 ? " · " : null}
               <span className="v4-chart-tooltip-label">{row.label}</span> {row.value}

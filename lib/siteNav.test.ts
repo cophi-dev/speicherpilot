@@ -11,7 +11,7 @@ import {
 
 describe("siteNav", () => {
   it("marks active routes consistently", () => {
-    expect(isSiteMainNavActive("/", "/tag")).toBe(true);
+    expect(isSiteMainNavActive("/", "/tag")).toBe(false);
     expect(isSiteMainNavActive("/tag/2026-11-10", "/tag")).toBe(true);
     expect(isSiteMainNavActive("/jahr", "/jahr")).toBe(true);
     expect(isSiteMainNavActive("/kompromiss", "/jahr")).toBe(false);

@@ -21,7 +21,7 @@ export type SiteMainNavHref = (typeof SITE_MAIN_NAV)[number]["href"];
 
 export function isSiteMainNavActive(pathname: string, itemHref: SiteMainNavHref): boolean {
   if (itemHref === "/tag") {
-    return pathname === "/" || pathname.startsWith("/tag");
+    return pathname.startsWith("/tag");
   }
   if (itemHref === "/monat") {
     return pathname.startsWith("/monat");

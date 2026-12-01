@@ -103,7 +103,7 @@ const sampleResult: AuffaelligkeitResult = {
 };
 
 describe("StartKarteSektion", () => {
-  it("rendert dynamische Zahlen aus loadStartKartePreviewData, CTA und BKG-Zeile", () => {
+  it("rendert dynamische Zahlen aus loadStartKartePreviewData und CTA, ohne Abregelungs-Satz und BKG", () => {
     const data = loadStartKartePreviewData();
     render(<StartKarteSektion data={data} />);
 
@@ -119,12 +119,12 @@ describe("StartKarteSektion", () => {
     ).toBeInTheDocument();
     expect(screen.queryByText(/Standorten/)).toBeNull();
     expect(
-      screen.getByText(
+      screen.queryByText(
         /Wo 2025 am meisten EE-Strom abgeregelt wurde, stehen nicht automatisch die meisten Speicher\./,
       ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Zur Karte" })).toHaveAttribute("href", "/netzbetreiber");
-    const mapLink = screen.getByRole("link", { name: /an \d+ Lokationen in Deutschland.*Zur Karte\.$/ });
+    ).toBeNull();
+    expect(screen.getByRole("link", { name: /^Zur BESS-Karte/ })).toHaveAttribute("href", "/netzbetreiber");
+    const mapLink = screen.getByRole("link", { name: /an \d+ Lokationen in Deutschland.*Zur BESS-Karte\.$/ });
     expect(mapLink).toHaveAttribute("href", "/netzbetreiber");
     expect(mapLink.querySelector("svg")).not.toBeNull();
     expect(mapLink.textContent).toMatch(/Hamburg/);
@@ -132,7 +132,7 @@ describe("StartKarteSektion", () => {
     expect(mapLink.textContent).toMatch(/München/);
     expect(mapLink.textContent).not.toMatch(/Köln/);
     expect(mapLink.textContent).not.toMatch(/Frankfurt/);
-    expect(screen.getAllByText(/Ländergrenzen:/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Ländergrenzen:/)).toBeNull();
   });
 });
 
@@ -211,8 +211,8 @@ describe("TagPageV4: `/` (isStartSurface) vs `/tag/<datum>`", () => {
     // Modellschätzung-Streifen mit Badge + 2 CTAs
     expect(screen.getByTestId("start-modell-badge").textContent).toBe("Modellschätzung");
     expect(modellStrip.textContent).toContain("2,9\u00a0GW");
-    expect(modellStrip.textContent).toContain("Die Abendspitze (ab 17\u00a0Uhr) sank um 2,4\u00a0GW.");
-    expect(within(modellStrip).getByRole("link", { name: "siehe Methodik" })).toHaveAttribute("href", "/methodik");
+    expect(modellStrip.textContent).not.toContain("2,4\u00a0GW");
+    expect(modellStrip.textContent).not.toContain("4,64");
     expect(within(modellStrip).getByRole("link", { name: /Gestern im Detail/ })).toHaveAttribute(
       "href",
       `/tag/${dayKey}`,
@@ -224,13 +224,10 @@ describe("TagPageV4: `/` (isStartSurface) vs `/tag/<datum>`", () => {
     expect(modellStrip.textContent).not.toContain("€");
 
     // Tagesgraph-Block auf `/` enttextet, ohne PreisFenster
-    expect(within(tagesverlauf as HTMLElement).getByText("02 · 24-Stunden-Verlauf")).toBeInTheDocument();
-    expect(
-      within(tagesverlauf as HTMLElement).getByRole("heading", {
-        level: 2,
-        name: "Was am 25.11.2026 im Stromnetz passiert ist",
-      }),
-    ).toBeInTheDocument();
+    expect(within(tagesverlauf as HTMLElement).getByRole("heading", { level: 2, name: "Gestern, 24 Stunden" })).toBeInTheDocument();
+    expect(tagesverlauf!.textContent).not.toContain("02 · 24-Stunden-Verlauf");
+    expect(tagesverlauf!.textContent).not.toContain("unter 0,05");
+    expect(tagesverlauf!.textContent).not.toContain("Pfeiltasten");
     expect(tagesverlauf!.textContent).not.toContain("Day-Ahead-Preis");
 
     // Kein Insight-Block unter der Karte (wiederholt den Hero nicht)
@@ -245,10 +242,13 @@ describe("TagPageV4: `/` (isStartSurface) vs `/tag/<datum>`", () => {
 
     // Einzige Quellen-Fußnote
     expect(fussnote.textContent).toContain("Energy-Charts / SMARD, CC BY 4.0");
+    expect(fussnote.textContent).toMatch(/BKG/);
     expect(within(fussnote).getByRole("link", { name: /Methodik/ })).toHaveAttribute(
       "href",
       "/methodik#quellen",
     );
+    expect(screen.getByTestId("start-annahmen").textContent).toContain("4,64");
+    expect(screen.getByTestId("start-annahmen").textContent).toContain("8,15");
 
     // Nicht-Start-Blöcke bleiben auf `/` draußen
     expect(screen.queryByTestId("fleet-slot")).toBeNull();

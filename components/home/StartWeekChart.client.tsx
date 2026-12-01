@@ -136,6 +136,15 @@ export function StartWeekChart({
         </span>
       </div>
 
+      <div className="v4-week-plot">
+        <span className="v4-week-y-unit">GW</span>
+        <div className="v4-week-y-ticks" aria-hidden="true">
+          {yTicks.map((gw) => (
+            <span key={gw} className="v4-week-y-tick" style={{ top: `${(yAt(gw) / H) * 100}%` }}>
+              {gw}
+            </span>
+          ))}
+        </div>
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="v4-week-svg"
@@ -161,38 +170,30 @@ export function StartWeekChart({
         {yTicks.map((gw) => {
           const y = yAt(gw);
           return (
-            <g key={gw}>
-              <line x1={pad.left} x2={pad.left + plotW} y1={y} y2={y} className="v4-luecke-grid" />
-              <text x={pad.left - 8} y={y + 4} textAnchor="end" className="v4-luecke-axis num" fontSize={11}>
-                {gw}
-                {gw === yMax ? `${NBSP}GW` : ""}
-              </text>
-            </g>
+            <line
+              key={gw}
+              x1={pad.left}
+              x2={pad.left + plotW}
+              y1={y}
+              y2={y}
+              className="v4-luecke-grid"
+            />
           );
         })}
 
         {/* Vertical day dividers + labels */}
         {visibleDays.map((d, i) => {
           const xStart = pad.left + i * dayColW;
-          const xCenter = xStart + dayColW / 2;
-          const isYest = d.dateBerlin === yesterdayKey;
-          return (
-            <g key={d.dateBerlin}>
-              {i > 0 ? (
-                <line x1={xStart} x2={xStart} y1={pad.top} y2={pad.top + plotH} className="v4-luecke-grid" />
-              ) : null}
-              <text
-                x={xCenter}
-                y={H - 8}
-                textAnchor="middle"
-                className={`v4-luecke-axis num${isYest ? " v4-week-yest-label" : ""}`}
-                fontSize={11}
-                fontWeight={isYest ? 700 : 400}
-              >
-                {shortDayLabel(d.dateBerlin, isYest)}
-              </text>
-            </g>
-          );
+          return i > 0 ? (
+            <line
+              key={d.dateBerlin}
+              x1={xStart}
+              x2={xStart}
+              y1={pad.top}
+              y2={pad.top + plotH}
+              className="v4-luecke-grid"
+            />
+          ) : null;
         })}
 
         <path d={wsArea} className="v4-luecke-ws-fill" />
@@ -220,6 +221,22 @@ export function StartWeekChart({
           {peakLabelText}
         </text>
       </svg>
+        <div className="v4-week-x-ticks" aria-hidden="true">
+          {visibleDays.map((d, i) => {
+            const isYest = d.dateBerlin === yesterdayKey;
+            const xCenter = pad.left + i * dayColW + dayColW / 2;
+            return (
+              <span
+                key={d.dateBerlin}
+                className={`v4-week-x-tick${isYest ? " is-yesterday" : ""}`}
+                style={{ left: `${(xCenter / W) * 100}%`, top: `${((H - 8) / H) * 100}%` }}
+              >
+                {shortDayLabel(d.dateBerlin, isYest)}
+              </span>
+            );
+          })}
+        </div>
+      </div>
     </figure>
   );
 }

@@ -52,15 +52,17 @@ export function TagChapter({
 
   const compactSummary =
     peakGw !== null && peakAt
-      ? `${dayLabel} · Restlastspitze ${formatDeGw(peakGw, 1)} (${peakAt}${NBSP}Uhr) · ${kernSurplus}`
-      : `${dayLabel} · ${kernSurplus}`;
+      ? `${dayLabel} · Restlastspitze ${formatDeGw(peakGw, 1)} (${peakAt}${NBSP}Uhr)`
+      : dayLabel;
 
   return (
     <section className="v4-chapter" aria-labelledby="kapitel-tag">
       <div className="v4-chapter-head v4-content">
-        <p className="v4-chapter-num num">{compactStart ? "02 · 24-Stunden-Verlauf" : "01 · Der Tag"}</p>
+        {compactStart ? null : (
+          <p className="v4-chapter-num num">01 · Der Tag</p>
+        )}
         <h2 id="kapitel-tag" className="v4-chapter-h2">
-          {chapterTitle}
+          {compactStart ? "Gestern, 24 Stunden" : chapterTitle}
         </h2>
         {compactStart ? (
           <p className="v4-tag-side num">{compactSummary}</p>
@@ -72,8 +74,14 @@ export function TagChapter({
         )}
       </div>
       <div className="v4-content v4-luecke-wrap">
-        <LueckeChart slots={day.slots} peakGw={peakGw} peakAt={peakAt} />
-        <GraphScopeMeta />
+        <LueckeChart slots={day.slots} peakGw={peakGw} peakAt={peakAt} showHint={!compactStart} />
+        <GraphScopeMeta
+          line={
+            compactStart
+              ? "Deutschlandweite Bilanz, beobachtete Netzdaten · keine lokale Engpassbetrachtung."
+              : undefined
+          }
+        />
       </div>
       {showPreisFenster && prices.length >= 2 ? (
         <div className="v4-content">

@@ -1,5 +1,5 @@
 import { CHART_SCOPE_LINE } from "@/lib/chartScopeLine";
 
-export function GraphScopeMeta() {
-  return <p className="v4-fleet-graph-meta num">{CHART_SCOPE_LINE}</p>;
+export function GraphScopeMeta({ line = CHART_SCOPE_LINE }: { line?: string }) {
+  return <p className="v4-fleet-graph-meta num">{line}</p>;
 }

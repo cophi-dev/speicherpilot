@@ -139,10 +139,12 @@ export function LueckeChart({
   slots,
   peakGw,
   peakAt,
+  showHint = true,
 }: {
   slots: ResidualSlot[];
   peakGw: number | null;
   peakAt: string | null;
+  showHint?: boolean;
 }) {
   const patternId = useId();
   const shellRef = useRef<HTMLDivElement>(null);
@@ -242,7 +244,12 @@ export function LueckeChart({
       data-luecke-slot-count={slots.length}
       data-luecke-day-kind={dayKind}
     >
-      <ChartTooltipPanel timeLabel={tooltipTime} rows={tooltipRows} testId="luecke-chart-tooltip" />
+      <ChartTooltipPanel
+        timeLabel={tooltipTime}
+        rows={tooltipRows}
+        showIdleHint={showHint}
+        testId="luecke-chart-tooltip"
+      />
       <div
         ref={shellRef}
         className="v4-luecke-svg-shell v4-chart-probe"
