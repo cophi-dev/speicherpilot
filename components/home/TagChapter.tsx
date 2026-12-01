@@ -47,7 +47,7 @@ export function TagChapter({
       ? hasSurplus
         ? `Die Restlast erreichte abends ${formatDeGw(peakGw, 1)} um ${peakAt}\u00a0Uhr.`
         : `Wind und Sonne lagen den ganzen Tag unter dem Verbrauch. Die Restlast (Verbrauch minus Wind und Sonne) erreichte ${formatDeGw(peakGw, 1)} um ${peakAt}\u00a0Uhr.`
-      : "Wind und Sonne decken den Verbrauch nicht durchgehend — die Lücke füllen andere Quellen.";
+      : "Wind und Sonne decken den Verbrauch nicht durchgehend. Die Lücke füllen andere Quellen.";
   const lead = insertDisplayUnitNbsp(leadRaw);
 
   const compactSummary =

@@ -277,6 +277,10 @@ function HeroChart({ model }: { model: MonatV1Model }) {
           const showMult = wide || f === 1 || f === 5 || f === 10;
           const showGw = wide || f === 10;
           const tickFs = wide ? 14 : 12;
+          const multAnchor: "start" | "middle" | "end" =
+            !wide && f === 1 ? "start" : !wide && f === 10 ? "end" : "middle";
+          const gwAnchor: "start" | "middle" | "end" =
+            !wide && f === 10 ? "end" : "middle";
           return (
             <g key={f}>
               <line x1={x} x2={x} y1={plotBottom} y2={factorAxis.tickEnd} stroke="var(--mv-ink)" />
@@ -284,7 +288,7 @@ function HeroChart({ model }: { model: MonatV1Model }) {
                 <text
                   x={x}
                   y={factorAxis.multLabel}
-                  textAnchor="middle"
+                  textAnchor={multAnchor}
                   fill="var(--mv-ink)"
                   fontWeight={400}
                   fontSize={tickFs}
@@ -296,7 +300,7 @@ function HeroChart({ model }: { model: MonatV1Model }) {
                 <text
                   x={x}
                   y={factorAxis.gwLabel}
-                  textAnchor="middle"
+                  textAnchor={gwAnchor}
                   fill="var(--mv-muted, #43474c)"
                   fontSize={tickFs}
                 >

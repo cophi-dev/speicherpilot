@@ -8,20 +8,20 @@ export function knotenPalette(dark: boolean) {
         flaeche: "#121417",
         rust: "#F4A261",
         teal: "#3DB8B4",
-        gray: "#6B7580",
-        rot: "#EF5350",
-        hatch: "#EF5350",
+        gray: "#9CA3AF",
+        rot: "#FF7066",
+        hatch: "#FF7066",
       }
     : {
         ink: "#101214",
         muted: "#43474C",
         grid: "#E4E4DC",
         flaeche: "#FFFFFF",
-        rust: "#b4532a",
+        rust: "#9E421C",
         teal: "#0F6E6B",
-        gray: "#9AA5AD",
-        rot: "#C62828",
-        hatch: "#C62828",
+        gray: "#6B7280",
+        rot: "#B71C1C",
+        hatch: "#B71C1C",
       };
 }
 

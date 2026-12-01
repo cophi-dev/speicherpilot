@@ -42,7 +42,7 @@ export function SimulatorBeispieltageSection({ data }: { data: SimulatorFahrweis
       </h2>
       <p className={styles.lead}>
         {insertDisplayUnitNbsp(
-          `Drei Fahrpläne auf derselben Restlast. Am 21.10. kostet der 70-Prozent-Kompromiss ${costPct} % des Tageserlöses — deutlich mehr als im Monatsmaßstab. Graues Band 23–24 Uhr: Modell füllt auf 50 % zurück (kein echter Effekt).`,
+          `Drei Fahrpläne auf derselben Restlast. Am 21.10. kostet der 70-Prozent-Kompromiss ${costPct} % des Tageserlöses, deutlich mehr als im Monatsmaßstab. Graues Band 23–24 Uhr: Modell füllt auf 50 % zurück (kein echter Effekt).`,
         )}
       </p>
       <div className={styles.legend} aria-hidden="true">
@@ -325,10 +325,10 @@ function DayChart({
 
       {is21 ? (
         <SvgText
-          x={(x23 + x24) / 2}
+          x={x24 - 2}
           y={residualT + 14}
           fill={colors.ink}
-          anchor="middle"
+          anchor="end"
           size={12}
           weight={500}
         >

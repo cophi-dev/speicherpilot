@@ -6,10 +6,10 @@
   --kn-linie: #dadad3;
   --kn-flaeche: #ffffff;
   --kn-grid: #e4e4dc;
-  --kn-rust: #b4532a;
+  --kn-rust: #9e421c;
   --kn-teal: #0f6e6b;
-  --kn-gray: #9aa5ad;
-  --kn-rot: #c62828;
+  --kn-gray: #6b7280;
+  --kn-rot: #b71c1c;
   max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem 2.5rem;
@@ -26,8 +26,8 @@
   --kn-grid: #1f2529;
   --kn-rust: #f4a261;
   --kn-teal: #3db8b4;
-  --kn-gray: #6b7580;
-  --kn-rot: #ef5350;
+  --kn-gray: #9ca3af;
+  --kn-rot: #ff7066;
 }
 
 .chipRow {

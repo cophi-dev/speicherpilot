@@ -133,10 +133,10 @@ footer.border-t > div.mx-auto {
     --coral: #9e2b1a;
     --coral-stroke: #af351d;
     --ink: #101214;
-    --v4-warm: #b4532a;
-    --v4-warm-text: #b4532a;
-    --v4-warm-nav-text: #b4532a;
-    --v4-warm-chart: #9a4524;
+    --v4-warm: #9e421c;
+    --v4-warm-text: #9e421c;
+    --v4-warm-nav-text: #9e421c;
+    --v4-warm-chart: #8f3b18;
 
     /* Typography scale (px base 16) */
     --type-12: 0.75rem;
@@ -238,9 +238,9 @@ footer.border-t > div.mx-auto {
     --coral: #ff8a70;
     --coral-stroke: #ff8a70;
     --v4-warm: #e76f51;
-    --v4-warm-text: #b4532a;
-    --v4-warm-nav-text: #eb9b73;
-    --v4-warm-chart: #d8663f;
+    --v4-warm-text: #f08a66;
+    --v4-warm-nav-text: #f08a66;
+    --v4-warm-chart: #e76f51;
   }
 
   * {
@@ -4925,7 +4925,16 @@ math mi {
 @media (min-width: 480px) {
   .methodik nav ol { display: grid; grid-template-columns: 1fr 1fr; }
 }
-.methodik-table { max-width: 100%; }
+.methodik-table {
+  max-width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.methodik summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
 .methodik table { width: 100%; border-collapse: collapse; font-size: var(--type-14); }
 .methodik article .methodik-table-wrap .methodik-fit {
   width: max-content;

@@ -22,13 +22,13 @@ export function simulatorPalette(dark: boolean) {
         grid: "#E4E4DC",
         flaeche: "#FFFFFF",
         bg: "#F6F6F3",
-        rust: "#b4532a",
-        rustTint: "rgba(180, 83, 42, 0.10)",
+        rust: "#9E421C",
+        rustTint: "rgba(158, 66, 28, 0.11)",
         inkTint: "rgba(16, 18, 20, 0.10)",
         winWin: "#1B6B45",
         neutral: "#D5D5CD",
-        konfliktSchwach: "#C9A46A",
-        konfliktHebung: "#b4532a",
+        konfliktSchwach: "#A67C37",
+        konfliktHebung: "#9E421C",
         field70: "rgba(27,107,69,0.10)",
       };
 }

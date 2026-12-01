@@ -169,7 +169,7 @@ export function AuffaelligkeitKopf({
     return rawKopfSubline;
   }, [isStartSurface, metricKey, rawKopfSubline, record, result.kind, result.subline]);
   const kopfH1 = isTagPage
-    ? `${weekdayShort(dayKey, "de")}, ${dayLabel} — ${rawKopfH1}`
+    ? `${weekdayShort(dayKey, "de")}, ${dayLabel}: ${rawKopfH1}`
     : rawKopfH1;
 
   const priceSpreadLabel = isTagPage

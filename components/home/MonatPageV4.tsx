@@ -154,13 +154,13 @@ export function MonatPageV4({
             Positive Wind-Solar-Differenz je Tag im Monat
           </h2>
           <p className="v4-subline v4-monat-obs-subline-desktop">
-            Beobachtete Überschuss-Kennzahl je Tag — nicht Spitzen- oder Preisnutzen.
+            Beobachtete Überschuss-Kennzahl je Tag, nicht Spitzen- oder Preisnutzen.
           </p>
         </div>
         <details className="v4-content v4-monat-obs-disclosure">
           <summary>Warum hier keine Balken stehen</summary>
           <p className="v4-subline">
-            Nur die beobachtete Überschuss-Kennzahl je Tag — kein Maß für Peak-Senkung, Preisarbitrage oder Abregelung.{" "}
+            Nur die beobachtete Überschuss-Kennzahl je Tag, kein Maß für Peak-Senkung, Preisarbitrage oder Abregelung.{" "}
             {nationalFleetMonthAvailable(monthKey)
               ? observationLive
                 ? "Energy-Charts-Viertelstunden; die Modellflotte oben rechnet Spitzen- und Preisfahrweisen."
