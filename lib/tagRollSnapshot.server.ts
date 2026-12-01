@@ -185,5 +185,6 @@ export function buildGermanyViewFromTagSnapshot(dayKey: string, now: Date): Germ
     homeDayPanel: null,
     kopfDay: snap.days.find((d) => d.dateBerlin === lastCompleteDayKey) ?? null,
     preisTag: berlinDayPrices(snap.prices, dayKey),
+    residualDays: snap.days,
   };
 }

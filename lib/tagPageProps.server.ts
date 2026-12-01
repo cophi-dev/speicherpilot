@@ -2,6 +2,8 @@ import "server-only";
 
 import { auffaelligkeitForDay } from "@/lib/auffaelligkeit";
 import { loadStartKartePreviewData } from "@/lib/bessKarte3d/loadSummary.server";
+import type { ResidualDay } from "@/lib/windSolarResidual";
+import { pickStartWeekDays } from "@/lib/startWeekDays";
 import type { StartKartePreviewData } from "@/lib/bessKarte3d/types";
 import { lastSurplusBefore } from "@/lib/kopfTagCopy";
 import { loadGermanyViewForTag } from "@/lib/germanyViewTag.server";
@@ -62,6 +64,8 @@ export type CompleteTagPageModel = {
   startKarte?: StartKartePreviewData | null;
   leitfrage: string;
   isStartSurface: boolean;
+  weekDays?: Array<ResidualDay | null>;
+  startHorizonLabel?: string;
 };
 
 function safeLoadTagFleetRun(
@@ -124,6 +128,7 @@ export async function loadCompleteTagPageModel(
     : `Was hätte mehr Speicher am ${formatBerlinDayLabel(datum)} geändert?`;
 
   let startHero: StartHeroV2Model | null = null;
+  let startHorizonLabel = fleetRunSource === "month" ? "Monatslauf" : "Tageshorizont";
   if (opts.isStartSurface) {
     const heroSpitzeLoaded = fleetMonth
       ? safeLoadTagFleetRun(2, "spitze", { monthKey: fleetMonthKey, dayKey: datum })
@@ -142,6 +147,7 @@ export async function loadCompleteTagPageModel(
       question: leitfrage,
       horizonLabel: heroSpitzeLoaded?.source === "month" ? "Monatslauf" : "Tageshorizont",
     });
+    startHorizonLabel = heroSpitzeLoaded?.source === "month" ? "Monatslauf" : "Tageshorizont";
   }
 
   return {
@@ -206,5 +212,7 @@ export async function loadCompleteTagPageModel(
     fleetSlice,
     leitfrage,
     isStartSurface: Boolean(opts.isStartSurface),
+    weekDays: pickStartWeekDays(view.residualDays ?? (view.kopfDay ? [view.kopfDay] : [day]), datum),
+    startHorizonLabel,
   };
 }

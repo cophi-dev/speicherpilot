@@ -23,12 +23,16 @@ import type { OverviewEvaluation } from "@/lib/overviewChain";
 import { nationalFleetMonthAvailable, type NationalFleetFactor, type NationalFleetStrategyUi } from "@/lib/nationalMonthFleetModel";
 import { MarktInsightsBlock } from "@/components/home/MarktInsightsBlock";
 import { StartKarteSektion } from "@/components/home/StartKarteSektion";
+import { StartObservedHero } from "@/components/home/StartObservedHero";
+import { StartWochenGraph } from "@/components/home/StartWochenGraph";
+import { StartModellStreifen } from "@/components/home/StartModellStreifen";
+import { StartAbschluss } from "@/components/home/StartAbschluss";
+import { buildStartObservedHero } from "@/lib/startObservedHero";
+import type { ResidualDay } from "@/lib/windSolarResidual";
 import type { StartKartePreviewData } from "@/lib/bessKarte3d/types";
 import type { MarktInsight } from "@/lib/marktInsights";
 import { formatPreisSpanne, type PreisTick } from "@/lib/preisFenster";
-import { SITE_MAIN_NAV } from "@/lib/siteNav";
 import type { StartHeroV2Model } from "@/lib/startHeroV2";
-import type { ResidualDay } from "@/lib/windSolarResidual";
 
 function kopfDataStand(dayKey: string, todayKey: string, liveStand: string): string {
   if (dayKey === prevBerlinDateKey(todayKey)) {
@@ -430,6 +434,8 @@ export function TagPageV4({
   startKarte = null,
   leitfrage,
   isStartSurface = false,
+  weekDays,
+  startHorizonLabel = "Tageshorizont",
   children,
 }: {
   dayKey: string;
@@ -454,14 +460,14 @@ export function TagPageV4({
   startKarte?: StartKartePreviewData | null;
   leitfrage?: string;
   isStartSurface?: boolean;
+  weekDays?: Array<ResidualDay | null>;
+  startHorizonLabel?: string;
   children?: React.ReactNode;
 }) {
   const record = records.find((r) => r.dateKey === dayKey);
   if (!record) {
     return null;
   }
-  const simulatorHref =
-    SITE_MAIN_NAV.find((item) => item.label === "Simulator")?.href ?? "/kompromiss";
   return (
     <div className={isStartSurface ? "v4-start" : "v4-start is-tag-page"}>
       <Suspense fallback={null}>
@@ -475,20 +481,37 @@ export function TagPageV4({
           fleetStrategy={fleetStrategy}
         />
       )}
-      <AuffaelligkeitKopf
-        dayKey={dayKey}
-        todayKey={todayKey}
-        dataStand={dataStand}
-        result={result}
-        records={records}
-        kickerPrefix={isStartSurface ? "Gestern" : "Tag"}
-        hideTagLink={!isStartSurface}
-        leitfrage={leitfrage}
-        startHero={isStartSurface ? startHero : null}
-        isStartSurface={isStartSurface}
-      />
+      {isStartSurface ? null : (
+        <AuffaelligkeitKopf
+          dayKey={dayKey}
+          todayKey={todayKey}
+          dataStand={dataStand}
+          result={result}
+          records={records}
+          kickerPrefix="Tag"
+          hideTagLink
+          leitfrage={leitfrage}
+          startHero={null}
+          isStartSurface={false}
+        />
+      )}
       {isStartSurface ? (
         <>
+          <StartObservedHero
+            model={buildStartObservedHero({
+              dayKey,
+              surplusGwh: record.surplusGwh,
+              peakGw: record.eveningPeakGw ?? null,
+              peakAt: record.eveningPeakAt ?? null,
+            })}
+          />
+          <StartWochenGraph
+            days={weekDays ?? [day]}
+            endKey={dayKey}
+            peakGw={record.eveningPeakGw ?? null}
+            peakAt={record.eveningPeakAt ?? null}
+          />
+          {startHero ? <StartModellStreifen hero={startHero} dayKey={dayKey} /> : null}
           <div id="tagesverlauf">
             <TagChapter
               day={day}
@@ -500,56 +523,15 @@ export function TagPageV4({
               powerGw={fleetPowerGw}
               energyGwh={fleetEnergyGwh}
               surplusGwh={record.surplusGwh}
+              variant="start"
             />
           </div>
           {startKarte ? <StartKarteSektion data={startKarte} /> : null}
-          <nav
-            className="v4-content v4-start-links"
-            aria-label="Weitere Ansichten"
-            data-testid="start-linkzeile"
-          >
-            <Link href={`/tag/${lastCompleteDayKey}`} className="v4-text-link">
-              Ganzer Tag
-            </Link>
-            <span className="v4-start-links-sep" aria-hidden="true">
-              ·
-            </span>
-            <Link href="/kompromiss" className="v4-text-link">
-              Kompromiss
-            </Link>
-            <span className="v4-start-links-sep" aria-hidden="true">
-              ·
-            </span>
-            <Link href="/knoten" className="v4-text-link">
-              Knoten
-            </Link>
-            <span className="v4-start-links-sep" aria-hidden="true">
-              ·
-            </span>
-            <Link href={simulatorHref} className="v4-text-link">
-              Simulator
-            </Link>
-            <span className="v4-start-links-sep" aria-hidden="true">
-              ·
-            </span>
-            <Link
-              href={marktInsights[0]?.methodikHref ?? "/methodik#insights"}
-              className="v4-text-link"
-            >
-              Methodik
-            </Link>
-          </nav>
-          <p className="v4-content v4-start-footnote num" data-testid="start-quellen-fussnote">
-            Quelle: Energy-Charts / SMARD, CC BY 4.0 ·{" "}
-            <Link
-              href="/methodik#quellen"
-              className="v4-text-link"
-              aria-label="Methodik und Quellen"
-            >
-              Methodik
-            </Link>
-            .
-          </p>
+          <StartAbschluss
+            dataStand={dataStand}
+            startKarte={startKarte}
+            horizonLabel={startHorizonLabel}
+          />
         </>
       ) : (
         <>

@@ -103,7 +103,7 @@ const sampleResult: AuffaelligkeitResult = {
 };
 
 describe("StartKarteSektion", () => {
-  it("rendert dynamische Zahlen aus loadStartKartePreviewData, CTA und BKG-Zeile", () => {
+  it("rendert dynamische Zahlen aus loadStartKartePreviewData und CTA zur BESS-Karte", () => {
     const data = loadStartKartePreviewData();
     render(<StartKarteSektion data={data} />);
 
@@ -115,16 +115,16 @@ describe("StartKarteSektion", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Speicher an \d+ Lokationen, MaStR-Stand \d{2}\.\d{2}\.\d{4}\./),
+      screen.getByText(/Speicher an \d+ Lokationen · MaStR \d{2}\.\d{2}\.\d{4}/),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Standorten/)).toBeNull();
     expect(
-      screen.getByText(
+      screen.queryByText(
         /Wo 2025 am meisten EE-Strom abgeregelt wurde, stehen nicht automatisch die meisten Speicher\./,
       ),
-    ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Zur Karte" })).toHaveAttribute("href", "/netzbetreiber");
-    const mapLink = screen.getByRole("link", { name: /an \d+ Lokationen in Deutschland.*Zur Karte\.$/ });
+    ).toBeNull();
+    expect(screen.getByRole("link", { name: /^Zur BESS-Karte/ })).toHaveAttribute("href", "/netzbetreiber");
+    const mapLink = screen.getByRole("link", { name: /an \d+ Lokationen in Deutschland.*Zur BESS-Karte\.$/ });
     expect(mapLink).toHaveAttribute("href", "/netzbetreiber");
     expect(mapLink.querySelector("svg")).not.toBeNull();
     expect(mapLink.textContent).toMatch(/Hamburg/);
@@ -132,7 +132,8 @@ describe("StartKarteSektion", () => {
     expect(mapLink.textContent).toMatch(/München/);
     expect(mapLink.textContent).not.toMatch(/Köln/);
     expect(mapLink.textContent).not.toMatch(/Frankfurt/);
-    expect(screen.getAllByText(/Ländergrenzen:/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.queryByText(/Ländergrenzen:/)).toBeNull();
+    expect(screen.getByText(/Säulenhöhe = Leistung in MW/)).toBeInTheDocument();
   });
 });
 
@@ -142,7 +143,7 @@ describe("TagPageV4: `/` (isStartSurface) vs `/tag/<datum>`", () => {
   const day = makeDay(dayKey);
   const startKarte = loadStartKartePreviewData();
 
-  it("rendert auf `/` Hero v2 → Tagesgraph (#tagesverlauf) → Karte → Linkzeile → Quellen-Fußnote", () => {
+  it("rendert auf `/` beobachteten Hero, Wochengraph, Modell-Streifen, 24h-Kurve, Karte und Quellen", () => {
     const fixtureBase = join(process.cwd(), "data/national-fleet/2026-11/days/2026-11-25");
     const startHero = buildStartHeroV2({
       dayKey,
@@ -180,86 +181,87 @@ describe("TagPageV4: `/` (isStartSurface) vs `/tag/<datum>`", () => {
         startHero={startHero}
         startKarte={startKarte}
         isStartSurface
+        weekDays={[day]}
+        startHorizonLabel="Monatslauf"
       >
         <section data-testid="fleet-slot">Fleet Slot</section>
       </TagPageV4>,
     );
 
-    const kopf = container.querySelector(".v4-kopf--start");
+    const hero = screen.getByTestId("start-observed-hero");
+    const week = screen.getByTestId("start-wochengraph");
+    const modell = screen.getByTestId("start-modell-streifen");
     const tagesverlauf = container.querySelector("#tagesverlauf");
     const karte = screen.getByTestId("start-karte-sektion");
     const linkzeile = screen.getByTestId("start-linkzeile");
     const fussnote = screen.getByTestId("start-quellen-fussnote");
+    const annahmen = screen.getByTestId("start-annahmen");
 
-    expect(kopf).toBeInTheDocument();
     expect(tagesverlauf).toBeInTheDocument();
-    expect(kopf!.compareDocumentPosition(tagesverlauf!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(hero.compareDocumentPosition(week) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(week.compareDocumentPosition(modell) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(modell.compareDocumentPosition(tagesverlauf!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(tagesverlauf!.compareDocumentPosition(karte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(karte.compareDocumentPosition(linkzeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(linkzeile.compareDocumentPosition(fussnote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    // Hero v2 R2 Variante A: Zahl nur einmal (nicht im H1-Satz), Label mit von/auf/Spitze, Methodik-Link im Kontext
-    expect(kopf!.querySelector(".v4-leitfrage")?.textContent).toBe(
-      "Was hätte mehr Speicher gestern geändert?",
-    );
-    const h1 = kopf!.querySelector("h1");
-    expect(h1?.textContent).toBe(
-      "Eine zusätzliche Flotte in heutiger Größe, gegen die Restlastspitze gefahren, hätte die Tagesspitze der Restlast gesenkt um",
-    );
-    expect(h1?.textContent).not.toContain("2,9");
-    expect(kopf!.querySelector(".v4-riesenzahl")?.textContent).toBe("2,9\u00a0GW");
-    expect(kopf!.querySelector(".v4-kern-row")?.textContent).toBe(
-      "von 54,4 auf 51,5\u00a0GW · Spitze um 15:45",
-    );
-    expect(kopf!.textContent).toContain("Die Abendspitze (ab 17\u00a0Uhr) sank um 2,4\u00a0GW.");
-    const methodikLink = within(kopf as HTMLElement).getByRole("link", { name: "siehe Methodik" });
-    expect(methodikLink).toHaveAttribute("href", "/methodik");
-    // Fußnote direkt unter dem 31-Tage-Streifen (nicht lose unter dem gesamten Hero)
-    const rangWrap = kopf!.querySelector(".v4-start-rang-wrap");
-    expect(rangWrap).toBeInTheDocument();
-    expect(rangWrap!.textContent).toContain("Als messbarer Überschuss gilt 0,05");
-    expect(kopf!.querySelector(".v4-kopf-footnote")).toBeNull();
-    expect(kopf!.textContent).not.toContain("€");
-    expect(kopf!.textContent).not.toContain("Kapitel 03");
+    const h1 = hero.querySelector("h1");
+    expect(h1?.textContent).toBe("58,2\u00a0GW Restlastspitze im deutschen Stromnetz");
+    expect(hero.textContent).toMatch(/Gestern · Mi, 25\.11\.2026/);
+    expect(hero.textContent).not.toMatch(/DATENSTAND|Datenstand|kaum verändert|31 TAGE|Referenzflotte/);
+    expect(hero.textContent).not.toContain("€");
 
-    // Tagesgraph-Block auf `/` mit Datum im Titel, aber ohne PreisFenster
-    expect(within(tagesverlauf as HTMLElement).getByText("01 · Der Tag")).toBeInTheDocument();
-    expect(
-      within(tagesverlauf as HTMLElement).getByRole("heading", {
-        level: 2,
-        name: "Was am 25.11.2026 im Stromnetz passiert ist",
-      }),
-    ).toBeInTheDocument();
-    expect(tagesverlauf!.textContent).not.toContain("Day-Ahead-Preis");
-
-    // Kein Insight-Block unter der Karte (wiederholt den Hero nicht)
-    expect(screen.queryByTestId("markt-insights")).toBeNull();
-    expect(container.textContent).not.toContain("Feste Schwellen");
-
-    // Linkzeile ohne Zahlen
-    expect(linkzeile.textContent).not.toMatch(/\d/);
-    expect(within(linkzeile).getByRole("link", { name: "Ganzer Tag" })).toHaveAttribute(
+    expect(within(modell).getByText("Modellschätzung")).toBeInTheDocument();
+    expect(within(modell).getByText("Was hätte mehr Speicher gestern geändert?")).toBeInTheDocument();
+    expect(modell.textContent).toContain("2,9");
+    expect(modell.textContent).toMatch(/hätte/);
+    expect(modell.textContent).not.toContain("4,64");
+    expect(within(modell).getByRole("link", { name: /Gestern im Detail/ })).toHaveAttribute(
       "href",
       `/tag/${dayKey}`,
     );
-    expect(within(linkzeile).getByRole("link", { name: /Kompromiss/ })).toHaveAttribute(
+    expect(within(modell).getByRole("link", { name: /Szenarien rechnen/ })).toHaveAttribute(
       "href",
       "/kompromiss",
     );
-    expect(within(linkzeile).getByRole("link", { name: "Knoten" })).toHaveAttribute("href", "/knoten");
-    expect(within(linkzeile).getByRole("link", { name: "Methodik" })).toHaveAttribute(
-      "href",
-      "/methodik#insight-trockenstrecke",
-    );
 
-    // Einzige Quellen-Fußnote
+    expect(within(tagesverlauf as HTMLElement).queryByText("01 · Der Tag")).toBeNull();
+    expect(
+      within(tagesverlauf as HTMLElement).getByRole("heading", {
+        level: 2,
+        name: "Gestern, 24 Stunden",
+      }),
+    ).toBeInTheDocument();
+    expect(tagesverlauf!.textContent).not.toContain("Überschuss: unter 0,05");
+    expect(tagesverlauf!.textContent).not.toContain("Day-Ahead-Preis");
+    expect(tagesverlauf!.textContent).not.toMatch(/Pfeiltasten|kein \(n/);
+    expect(screen.queryByText("31 TAGE · ÜBERSCHUSS JE TAG")).toBeNull();
+
+    expect(screen.queryByTestId("markt-insights")).toBeNull();
+    expect(container.textContent).not.toContain("Feste Schwellen");
+    expect(screen.queryByText(/^Kompromiss$/)).toBeNull();
+    expect(screen.queryByText("Netzanschlussprüfung")).toBeNull();
+
+    expect(within(linkzeile).getByRole("link", { name: "Monat" })).toHaveAttribute("href", "/monat");
+    expect(within(linkzeile).getByRole("link", { name: "Knoten" })).toHaveAttribute("href", "/knoten");
+    expect(within(linkzeile).getByRole("link", { name: "Methodik" })).toHaveAttribute("href", "/methodik");
+
     expect(fussnote.textContent).toContain("Energy-Charts / SMARD, CC BY 4.0");
+    expect(fussnote.textContent).toContain("Ländergrenzen:");
     expect(within(fussnote).getByRole("link", { name: /Methodik/ })).toHaveAttribute(
       "href",
       "/methodik#quellen",
     );
 
-    // Nicht-Start-Blöcke bleiben auf `/` draußen
+    expect(annahmen.textContent).toContain("4,64");
+    expect(annahmen.textContent).toContain("Annahmen");
+    // 4,64 nur in der Klappbox, nicht im sichtbaren Streifen/Hero/Karte-Fließtext oberhalb
+    const visibleWithoutDisclosure = [hero, week, modell, tagesverlauf, linkzeile]
+      .map((el) => el?.textContent ?? "")
+      .join("\n");
+    expect(visibleWithoutDisclosure).not.toContain("4,64");
+
+        // Nicht-Start-Blöcke bleiben auf `/` draußen
     expect(screen.queryByTestId("fleet-slot")).toBeNull();
     expect(screen.queryByTestId("so-gerechnet")).toBeNull();
     expect(screen.queryByText(/nichts aus Überschuss/)).toBeNull();

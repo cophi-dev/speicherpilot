@@ -79,6 +79,8 @@ export type GermanyView = {
   kopfDay: ResidualDay | null;
   /** Day-ahead quarter-hours of the day this view narrates. Empty when the feed has none. */
   preisTag: PreisTick[];
+  /** Observed residual days available in this view (for the start-page week graph). */
+  residualDays?: ResidualDay[];
 };
 
 function fleetPublic(fleet: Awaited<ReturnType<typeof loadLargeBatteryFleet>>): LiveFleetPublic | null {
@@ -408,5 +410,6 @@ export async function loadGermanyView(
       mergeDayAheadPrices(priceRange.prices, price.prices),
       path === "/" ? homeTagesDayKey : (chosen?.day.dateBerlin ?? homeTagesDayKey),
     ),
+    residualDays: days,
   };
 }

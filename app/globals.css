@@ -7722,6 +7722,18 @@ html.vt-to-light::view-transition-new(root) {
   }
 }
 
+/* Startseite 01.12 Redesign: kompakter Fold (Header + H1 + Wochengraph + Modell-Streifen) */
+.v4-start .v4-chapter {
+  padding-block-start: 0.75rem;
+}
+.v4-start #tagesverlauf .v4-chapter-head {
+  padding-block-end: 0.4rem;
+}
+.v4-start #tagesverlauf .v4-chapter-h2 {
+  font-size: clamp(1.15rem, 2.4vw, 1.45rem);
+  margin-bottom: 0.35rem;
+}
+
 /* Startseiten-Hero v2 (Variante A, nur / über .v4-kopf--start; /tag bleibt unberührt) */
 .v4-kopf--start .v4-h1 {
   margin-bottom: 1.5rem;

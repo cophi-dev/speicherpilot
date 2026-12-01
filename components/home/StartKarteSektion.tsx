@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo } from "react";
 
-import { BkgKurz } from "@/components/bess-netzbetreiber/KarteQuellen";
 import { StartKarteCanvas3d } from "@/components/home/StartKarteCanvas3d.client";
 import styles from "@/components/home/StartKarteSektion.module.css";
 import {
@@ -84,18 +83,15 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
             {NBSP}GW Großspeicher?
           </h2>
           <p className={styles.subline}>
-            {nLabel} Speicher an {lokLabel} Lokationen, MaStR-Stand {stichtagDe}. Wo 2025 am
-            meisten EE-Strom abgeregelt wurde, stehen nicht automatisch die meisten Speicher.
+            {nLabel} Speicher an {lokLabel} Lokationen · MaStR {stichtagDe}
           </p>
           <div className={styles.ctaRow}>
-            <Link href="/netzbetreiber" className={`v4-text-link ${styles.ctaLink}`}>
-              Zur Karte
+            <Link href="/netzbetreiber" className={`v4-text-link ${styles.ctaMap}`}>
+              Zur BESS-Karte
               <span aria-hidden="true"> →</span>
             </Link>
           </div>
-          <div className={styles.bkgDesktop}>
-            <BkgKurz className={`${styles.bkgLine} num`} />
-          </div>
+          <p className={`${styles.legend} ${styles.legendDesktop}`}>Säulenhöhe = Leistung in MW</p>
         </div>
 
         <figure className={styles.figure}>
@@ -112,7 +108,7 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
           <Link
             href="/netzbetreiber"
             className={styles.previewMobile}
-            aria-label={`${mapAriaLabel} Zur Karte.`}
+            aria-label={`${mapAriaLabel} Zur BESS-Karte.`}
           >
             <svg
               viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
@@ -143,21 +139,21 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
                 ))}
               </g>
               <g pointerEvents="none">
-                {cities.map((c) => (
-                  <g key={c.name} transform={`translate(${c.x}, ${c.y})`}>
-                    <circle r={2.1} className={styles.cityDot} />
-                    <text x={5} y={3} className={styles.cityLabel}>
-                      {c.name}
-                    </text>
-                  </g>
-                ))}
+                {cities.map((c) => {
+                  const nudge = c.name === "Hamburg" ? { x: 14, y: -8 } : { x: 5, y: 3 };
+                  return (
+                    <g key={c.name} transform={`translate(${c.x}, ${c.y})`}>
+                      <circle r={2.1} className={styles.cityDot} />
+                      <text x={nudge.x} y={nudge.y} className={styles.cityLabel}>
+                        {c.name}
+                      </text>
+                    </g>
+                  );
+                })}
               </g>
             </svg>
           </Link>
 
-          <figcaption className={styles.bkgMobile}>
-            <BkgKurz className={`${styles.bkgLine} num`} />
-          </figcaption>
         </figure>
       </div>
     </section>

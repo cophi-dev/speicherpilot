@@ -20,6 +20,7 @@ export function TagChapter({
   powerGw = 0,
   energyGwh = 0,
   surplusGwh = 0,
+  variant = "default",
 }: {
   day: ResidualDay;
   peakGw: number | null;
@@ -30,6 +31,7 @@ export function TagChapter({
   powerGw?: number;
   energyGwh?: number;
   surplusGwh?: number;
+  variant?: "default" | "start";
 }) {
   const dayLabel = formatBerlinDayLabel(day.dateBerlin);
   const chapterTitle = useTagDateHeading
@@ -47,6 +49,24 @@ export function TagChapter({
         : `Wind und Sonne lagen den ganzen Tag unter dem Verbrauch. Die Restlast (Verbrauch minus Wind und Sonne) erreichte ${formatDeGw(peakGw, 1)} um ${peakAt}\u00a0Uhr.`
       : "Wind und Sonne decken den Verbrauch nicht durchgehend — die Lücke füllen andere Quellen.";
   const lead = insertDisplayUnitNbsp(leadRaw);
+
+  if (variant === "start") {
+    return (
+      <section className="v4-chapter" aria-labelledby="kapitel-tag">
+        <div className="v4-chapter-head v4-content">
+          <h2 id="kapitel-tag" className="v4-chapter-h2">
+            Gestern, 24 Stunden
+          </h2>
+        </div>
+        <div className="v4-content v4-luecke-wrap">
+          <LueckeChart slots={day.slots} peakGw={peakGw} peakAt={peakAt} showHint={false} />
+          <p className="v4-fleet-graph-meta num">
+            Deutschlandweite Bilanz, beobachtete Netzdaten · keine lokale Engpassbetrachtung.
+          </p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="v4-chapter" aria-labelledby="kapitel-tag">

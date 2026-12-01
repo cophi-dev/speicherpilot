@@ -172,3 +172,28 @@
     padding-block: var(--space-4) var(--space-3);
   }
 }
+
+.legend {
+  margin: 0;
+  font-size: var(--type-12, 0.75rem);
+  line-height: 1.4;
+  color: hsl(var(--muted-foreground));
+}
+
+.legendDesktop {
+  display: none;
+}
+
+.ctaMap {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-weight: 600;
+  color: hsl(var(--foreground));
+}
+
+@media (min-width: 768px) {
+  .legendDesktop {
+    display: block;
+  }
+}

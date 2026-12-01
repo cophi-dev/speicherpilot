@@ -40,6 +40,8 @@ export function Tagesvorlage({ model }: { model: CompleteTagPageModel }) {
       startKarte={model.startKarte ?? null}
       leitfrage={model.leitfrage}
       isStartSurface={model.isStartSurface}
+      weekDays={model.weekDays}
+      startHorizonLabel={model.startHorizonLabel}
     >
       {fleetSlot}
     </TagPageV4>
