@@ -24,6 +24,8 @@ import { loadTagFleetRunSeries, nationalFleetContext } from "@/lib/nationalMonth
 import { formatBerlinDayLabel } from "@/lib/dayRingStory";
 import { loadEps70Teaser } from "@/lib/simulatorTeaser.server";
 import { buildStartHeroV2, type StartHeroV2Model } from "@/lib/startHeroV2";
+import { loadTagRollSnapshot } from "@/lib/tagRollSnapshot.server";
+import type { ResidualDay } from "@/lib/windSolarResidual";
 import { fleetDayNoWindSolarSurplus } from "@/components/home/NationalFleetTagSlot";
 
 export type CompleteTagPageModel = {
@@ -60,6 +62,7 @@ export type CompleteTagPageModel = {
   fleetSlice: ReturnType<typeof sliceFleetDay> | null;
   startHero?: StartHeroV2Model | null;
   startKarte?: StartKartePreviewData | null;
+  startWeekDays?: ResidualDay[];
   leitfrage: string;
   isStartSurface: boolean;
 };
@@ -181,6 +184,11 @@ export async function loadCompleteTagPageModel(
     simulatorTeaser: opts.isStartSurface ? undefined : loadEps70Teaser(),
     startHero,
     startKarte: opts.isStartSurface ? loadStartKartePreviewData() : null,
+    startWeekDays: opts.isStartSurface
+      ? loadTagRollSnapshot()
+          .days.filter((d) => d.dateBerlin <= datum)
+          .slice(-7)
+      : undefined,
     fleetSoGerechnet:
       fleetRun && fleetSlice
         ? {

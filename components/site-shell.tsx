@@ -334,7 +334,7 @@ export function SiteShell({ children, navShortcuts }: SiteShellProps) {
                 Methodik
               </Link>
               . Modellrechnungen dienen der Einordnung, nicht der Beschaffung oder Anlagenplanung.
-              {pathname === "/jahr"
+              {pathname === "/jahr" || pathname === "/"
                 ? null
                 : " Wo Euro stehen, ist das als Modellschätzung gekennzeichnet."}
             </p>

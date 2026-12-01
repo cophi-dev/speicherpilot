@@ -12274,6 +12274,173 @@ table.sr-only-focusable:focus-within {
   color: var(--akzent, #b4532a);
 }
 
+/* 7-Tage-Wochengraph im Startseiten-Fold */
+.v4-start-h1 {
+  margin-top: 0.35rem;
+  margin-bottom: 0.5rem;
+  max-width: 24ch;
+}
+
+.v4-start-lead {
+  max-width: 58ch;
+  margin-bottom: 1.15rem;
+}
+
+.v4-week-figure {
+  margin: 0;
+  width: 100%;
+}
+
+.v4-week-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+  margin-bottom: 0.5rem;
+}
+
+.v4-week-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.v4-week-swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+
+.v4-week-swatch-load {
+  background: var(--ink);
+}
+
+.v4-week-swatch-ws {
+  background: #0f6e6b;
+  height: 8px;
+  opacity: 0.6;
+}
+
+.v4-week-swatch-gap {
+  background: repeating-linear-gradient(45deg, transparent, transparent 2px, rgba(16, 18, 20, 0.35) 2px, rgba(16, 18, 20, 0.35) 3px);
+  height: 8px;
+  border: 1px solid var(--linie);
+}
+
+.v4-week-swatch-yest {
+  background: var(--v4-warm, #b4532a);
+  height: 8px;
+}
+
+.v4-week-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.v4-week-yest-band {
+  fill: color-mix(in srgb, var(--v4-warm, #b4532a) 9%, transparent);
+}
+
+.v4-week-yest-label {
+  fill: var(--v4-warm, #b4532a);
+}
+
+.v4-week-peak-callout {
+  font-size: 12px;
+  font-weight: 700;
+  fill: var(--ink);
+  paint-order: stroke;
+  stroke: hsl(var(--background));
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+/* Abgesetzter Modellschätzung-Streifen unter dem Fold */
+.v4-modell-strip {
+  border-top: 1px solid var(--linie);
+  border-bottom: 1px solid var(--linie);
+  background: color-mix(in srgb, var(--linie) 24%, transparent);
+  padding: 1.5rem 0;
+}
+
+.v4-modell-strip-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+}
+
+@media (min-width: 860px) {
+  .v4-modell-strip-inner {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+}
+
+.v4-modell-strip-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-width: 58ch;
+}
+
+.v4-modell-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+.v4-modell-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  border: 1px solid var(--v4-warm, #b4532a);
+  color: var(--v4-warm, #b4532a);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.v4-modell-scope {
+  font-size: 0.75rem;
+  color: hsl(var(--muted-foreground));
+}
+
+.v4-modell-title {
+  font-size: clamp(1.15rem, 2.2vw, 1.45rem);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0;
+  color: var(--ink);
+}
+
+.v4-modell-kern {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.v4-modell-strip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  flex-shrink: 0;
+}
+
+@media (hover: none) {
+  .v4-luecke-figure :global(.v4-chart-hint) {
+    display: none;
+  }
+}
+
 /* ===== Kompakte Startseite `/` unter dem Hero ===== */
 .v4-start-insight {
   border-top: 1px solid var(--linie);

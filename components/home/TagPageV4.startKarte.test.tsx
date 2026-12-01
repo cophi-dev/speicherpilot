@@ -115,7 +115,7 @@ describe("StartKarteSektion", () => {
       }),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/Speicher an \d+ Lokationen, MaStR-Stand \d{2}\.\d{2}\.\d{4}\./),
+      screen.getByText(/Speicher ab 1\sMW an \d+ Lokationen, MaStR-Stand \d{2}\.\d{2}\.\d{4}\./),
     ).toBeInTheDocument();
     expect(screen.queryByText(/Standorten/)).toBeNull();
     expect(
@@ -186,44 +186,45 @@ describe("TagPageV4: `/` (isStartSurface) vs `/tag/<datum>`", () => {
     );
 
     const kopf = container.querySelector(".v4-kopf--start");
-    const tagesverlauf = container.querySelector("#tagesverlauf");
+    const modellStrip = screen.getByTestId("start-modell-strip");
     const karte = screen.getByTestId("start-karte-sektion");
+    const tagesverlauf = container.querySelector("#tagesverlauf");
     const linkzeile = screen.getByTestId("start-linkzeile");
     const fussnote = screen.getByTestId("start-quellen-fussnote");
 
     expect(kopf).toBeInTheDocument();
+    expect(modellStrip).toBeInTheDocument();
+    expect(karte).toBeInTheDocument();
     expect(tagesverlauf).toBeInTheDocument();
-    expect(kopf!.compareDocumentPosition(tagesverlauf!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(tagesverlauf!.compareDocumentPosition(karte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(karte.compareDocumentPosition(linkzeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(kopf!.compareDocumentPosition(modellStrip) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(modellStrip.compareDocumentPosition(karte) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(karte.compareDocumentPosition(tagesverlauf!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(tagesverlauf!.compareDocumentPosition(linkzeile) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(linkzeile.compareDocumentPosition(fussnote) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 
-    // Hero v2 R2 Variante A: Zahl nur einmal (nicht im H1-Satz), Label mit von/auf/Spitze, Methodik-Link im Kontext
-    expect(kopf!.querySelector(".v4-leitfrage")?.textContent).toBe(
-      "Was hätte mehr Speicher gestern geändert?",
-    );
-    const h1 = kopf!.querySelector("h1");
-    expect(h1?.textContent).toBe(
-      "Eine zusätzliche Flotte in heutiger Größe, gegen die Restlastspitze gefahren, hätte die Tagesspitze der Restlast gesenkt um",
-    );
-    expect(h1?.textContent).not.toContain("2,9");
-    expect(kopf!.querySelector(".v4-riesenzahl")?.textContent).toBe("2,9\u00a0GW");
-    expect(kopf!.querySelector(".v4-kern-row")?.textContent).toBe(
-      "von 54,4 auf 51,5\u00a0GW · Spitze um 15:45",
-    );
-    expect(kopf!.textContent).toContain("Die Abendspitze (ab 17\u00a0Uhr) sank um 2,4\u00a0GW.");
-    const methodikLink = within(kopf as HTMLElement).getByRole("link", { name: "siehe Methodik" });
-    expect(methodikLink).toHaveAttribute("href", "/methodik");
-    // Fußnote direkt unter dem 31-Tage-Streifen (nicht lose unter dem gesamten Hero)
-    const rangWrap = kopf!.querySelector(".v4-start-rang-wrap");
-    expect(rangWrap).toBeInTheDocument();
-    expect(rangWrap!.textContent).toContain("Als messbarer Überschuss gilt 0,05");
-    expect(kopf!.querySelector(".v4-kopf-footnote")).toBeNull();
+    // Fold: Beobachteter 7-Tage-Graph (kein 31-Tage-Streifen, kein Euro)
+    expect(screen.getByTestId("start-week-chart")).toBeInTheDocument();
+    expect(kopf!.querySelector(".v4-start-rang-wrap")).toBeNull();
+    expect(kopf!.textContent).toContain("58,2\u00a0GW Restlastspitze gestern");
     expect(kopf!.textContent).not.toContain("€");
-    expect(kopf!.textContent).not.toContain("Kapitel 03");
 
-    // Tagesgraph-Block auf `/` mit Datum im Titel, aber ohne PreisFenster
-    expect(within(tagesverlauf as HTMLElement).getByText("01 · Der Tag")).toBeInTheDocument();
+    // Modellschätzung-Streifen mit Badge + 2 CTAs
+    expect(screen.getByTestId("start-modell-badge").textContent).toBe("Modellschätzung");
+    expect(modellStrip.textContent).toContain("2,9\u00a0GW");
+    expect(modellStrip.textContent).toContain("Die Abendspitze (ab 17\u00a0Uhr) sank um 2,4\u00a0GW.");
+    expect(within(modellStrip).getByRole("link", { name: "siehe Methodik" })).toHaveAttribute("href", "/methodik");
+    expect(within(modellStrip).getByRole("link", { name: /Gestern im Detail/ })).toHaveAttribute(
+      "href",
+      `/tag/${dayKey}`,
+    );
+    expect(within(modellStrip).getByRole("link", { name: /Szenarien rechnen/ })).toHaveAttribute(
+      "href",
+      "/kompromiss",
+    );
+    expect(modellStrip.textContent).not.toContain("€");
+
+    // Tagesgraph-Block auf `/` enttextet, ohne PreisFenster
+    expect(within(tagesverlauf as HTMLElement).getByText("02 · 24-Stunden-Verlauf")).toBeInTheDocument();
     expect(
       within(tagesverlauf as HTMLElement).getByRole("heading", {
         level: 2,
@@ -236,21 +237,11 @@ describe("TagPageV4: `/` (isStartSurface) vs `/tag/<datum>`", () => {
     expect(screen.queryByTestId("markt-insights")).toBeNull();
     expect(container.textContent).not.toContain("Feste Schwellen");
 
-    // Linkzeile ohne Zahlen
-    expect(linkzeile.textContent).not.toMatch(/\d/);
-    expect(within(linkzeile).getByRole("link", { name: "Ganzer Tag" })).toHaveAttribute(
-      "href",
-      `/tag/${dayKey}`,
-    );
-    expect(within(linkzeile).getByRole("link", { name: /Kompromiss/ })).toHaveAttribute(
-      "href",
-      "/kompromiss",
-    );
+    // Linkzeile strikt Monat · Knoten · Methodik (ohne Simulator-Duplikat)
+    expect(within(linkzeile).getByRole("link", { name: "Monat" })).toHaveAttribute("href", "/monat/2026-11");
     expect(within(linkzeile).getByRole("link", { name: "Knoten" })).toHaveAttribute("href", "/knoten");
-    expect(within(linkzeile).getByRole("link", { name: "Methodik" })).toHaveAttribute(
-      "href",
-      "/methodik#insight-trockenstrecke",
-    );
+    expect(within(linkzeile).getByRole("link", { name: "Methodik" })).toHaveAttribute("href", "/methodik");
+    expect(within(linkzeile).queryByRole("link", { name: "Simulator" })).toBeNull();
 
     // Einzige Quellen-Fußnote
     expect(fussnote.textContent).toContain("Energy-Charts / SMARD, CC BY 4.0");

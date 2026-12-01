@@ -16,6 +16,7 @@ export function TagChapter({
   peakAt,
   useTagDateHeading = false,
   showPreisFenster = true,
+  compactStart = false,
   prices = [],
   powerGw = 0,
   energyGwh = 0,
@@ -26,6 +27,7 @@ export function TagChapter({
   peakAt: string | null;
   useTagDateHeading?: boolean;
   showPreisFenster?: boolean;
+  compactStart?: boolean;
   prices?: PreisTick[];
   powerGw?: number;
   energyGwh?: number;
@@ -48,15 +50,26 @@ export function TagChapter({
       : "Wind und Sonne decken den Verbrauch nicht durchgehend — die Lücke füllen andere Quellen.";
   const lead = insertDisplayUnitNbsp(leadRaw);
 
+  const compactSummary =
+    peakGw !== null && peakAt
+      ? `${dayLabel} · Restlastspitze ${formatDeGw(peakGw, 1)} (${peakAt}${NBSP}Uhr) · ${kernSurplus}`
+      : `${dayLabel} · ${kernSurplus}`;
+
   return (
     <section className="v4-chapter" aria-labelledby="kapitel-tag">
       <div className="v4-chapter-head v4-content">
-        <p className="v4-chapter-num num">01 · Der Tag</p>
+        <p className="v4-chapter-num num">{compactStart ? "02 · 24-Stunden-Verlauf" : "01 · Der Tag"}</p>
         <h2 id="kapitel-tag" className="v4-chapter-h2">
           {chapterTitle}
         </h2>
-        <p className="v4-tag-kern">{kernSurplus}</p>
-        <p className="v4-tag-side">{lead}</p>
+        {compactStart ? (
+          <p className="v4-tag-side num">{compactSummary}</p>
+        ) : (
+          <>
+            <p className="v4-tag-kern">{kernSurplus}</p>
+            <p className="v4-tag-side">{lead}</p>
+          </>
+        )}
       </div>
       <div className="v4-content v4-luecke-wrap">
         <LueckeChart slots={day.slots} peakGw={peakGw} peakAt={peakAt} />

@@ -79,19 +79,34 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
     >
       <div className={styles.grid}>
         <div className={styles.copy}>
+          <p className="v4-chapter-num num" style={{ margin: 0 }}>
+            01 · Standorte
+          </p>
           <h2 id="start-karte-h2" className={`v4-chapter-h2 ${styles.heading}`}>
             Wo stehen die {gwLabel}
             {NBSP}GW Großspeicher?
           </h2>
           <p className={styles.subline}>
-            {nLabel} Speicher an {lokLabel} Lokationen, MaStR-Stand {stichtagDe}. Wo 2025 am
-            meisten EE-Strom abgeregelt wurde, stehen nicht automatisch die meisten Speicher.
+            {nLabel} Speicher ab 1{NBSP}MW an {lokLabel} Lokationen, MaStR-Stand {stichtagDe}. Wo
+            2025 am meisten EE-Strom abgeregelt wurde, stehen nicht automatisch die meisten
+            Speicher.
           </p>
           <div className={styles.ctaRow}>
             <Link href="/netzbetreiber" className={`v4-text-link ${styles.ctaLink}`}>
               Zur Karte
-              <span aria-hidden="true"> →</span>
+              <span aria-hidden="true">{"\u00a0"}→</span>
             </Link>
+          </div>
+          <div className={styles.mwLegend} aria-label="Speichergröße in Megawatt">
+            <span className={styles.mwLegendItem}>
+              <span className={styles.mwDotSm} aria-hidden="true" /> 1{NBSP}MW
+            </span>
+            <span className={styles.mwLegendItem}>
+              <span className={styles.mwDotMd} aria-hidden="true" /> 10{NBSP}MW
+            </span>
+            <span className={styles.mwLegendItem}>
+              <span className={styles.mwDotLg} aria-hidden="true" /> 50+{NBSP}MW
+            </span>
           </div>
           <div className={styles.bkgDesktop}>
             <BkgKurz className={`${styles.bkgLine} num`} />
@@ -143,14 +158,18 @@ export function StartKarteSektion({ data }: { data: StartKartePreviewData }) {
                 ))}
               </g>
               <g pointerEvents="none">
-                {cities.map((c) => (
-                  <g key={c.name} transform={`translate(${c.x}, ${c.y})`}>
-                    <circle r={2.1} className={styles.cityDot} />
-                    <text x={5} y={3} className={styles.cityLabel}>
-                      {c.name}
-                    </text>
-                  </g>
-                ))}
+                {cities.map((c) => {
+                  const dx = c.name === "Berlin" ? 8 : c.name === "München" ? -6 : 6;
+                  const dy = c.name === "Berlin" ? -8 : c.name === "München" ? 16 : 4;
+                  return (
+                    <g key={c.name} transform={`translate(${c.x}, ${c.y})`}>
+                      <circle r={2.1} className={styles.cityDot} />
+                      <text x={dx} y={dy} className={styles.cityLabel}>
+                        {c.name}
+                      </text>
+                    </g>
+                  );
+                })}
               </g>
             </svg>
           </Link>

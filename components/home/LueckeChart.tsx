@@ -78,6 +78,7 @@ function buildGeometry(
       labelLoad: { x: 0, y: 0 },
       labelWs: { x: 0, y: 0 },
       labelGap: { x: 0, y: 0 },
+      yMax: Y_MAX_GW,
     };
   }
   const xAt = (index: number) => plotXFromSlotIndex(index, slots.length, frame.pad.left, plotW);
@@ -127,9 +128,10 @@ function buildGeometry(
     peakYWs: y(slotGw(peakSlot).ws),
     plotTop: frame.pad.top,
     plotBottom: frame.pad.top + plotH,
-    labelLoad: { x: frame.pad.left + plotW * 0.28, y: frame.pad.top + 10 },
+    labelLoad: { x: frame.pad.left + plotW * 0.24, y: Math.max(2, frame.pad.top - 4) },
     labelWs: { x: frame.pad.left + plotW * 0.08, y: frame.pad.top + plotH * 0.86 },
     labelGap: { x: frame.pad.left + plotW * 0.36, y: frame.pad.top + plotH * 0.42 },
+    yMax: Y_MAX_GW,
   };
 }
 
@@ -246,7 +248,7 @@ export function LueckeChart({
         className="v4-luecke-svg-shell v4-chart-probe"
         tabIndex={0}
         role="application"
-        aria-label="Tagesverlauf Verbrauch, Wind und Sonne, Residuallast"
+        aria-label="Tagesverlauf Verbrauch, Wind und Sonne, Restlast"
         onMouseMove={onMouseMove}
         onMouseLeave={onMouseLeave}
         onTouchStart={onTouch}
@@ -296,6 +298,32 @@ export function LueckeChart({
               <line x1={0} y1={0} x2={0} y2={6} className="v4-luecke-hatch" strokeWidth={1.1} />
             </pattern>
           </defs>
+          {[0, Math.round((geometry.yMax ?? 80) / 2), Math.round(geometry.yMax ?? 80)].map((gw) => {
+            const yMaxVal = geometry.yMax ?? 80;
+            const yPos = frame.pad.top + (1 - gw / Math.max(1, yMaxVal)) * plotH;
+            return (
+              <g key={`ygw-${gw}`}>
+                <line
+                  x1={frame.pad.left}
+                  x2={frame.pad.left + plotW}
+                  y1={yPos}
+                  y2={yPos}
+                  className="v4-luecke-grid"
+                  opacity={0.55}
+                />
+                <text
+                  x={frame.pad.left + 4}
+                  y={Math.max(frame.pad.top + 11, yPos - 4)}
+                  textAnchor="start"
+                  className="v4-luecke-axis num"
+                  fontSize={10}
+                >
+                  {gw}
+                  {"\u00a0"}GW
+                </text>
+              </g>
+            );
+          })}
           {hours.map((h) => {
             const x = plotXForAxisHour(h, slots, frame.pad.left, plotW);
             return (
@@ -367,16 +395,18 @@ export function LueckeChart({
               />
               <circle cx={geometry.peakX} cy={geometry.peakYWs} r={4.5} className="v4-luecke-peak-dot" />
               <circle cx={geometry.peakX} cy={geometry.peakYLoad} r={4.5} className="v4-luecke-peak-dot" />
-              {wideFrame && !compact ? (
-                <text
-                  x={Math.min(geometry.peakX + 14, frame.pad.left + plotW - 8)}
-                  y={Math.max(frame.pad.top + 16, geometry.peakYLoad - 22)}
-                  textAnchor="start"
-                  className="v4-luecke-peak-micro num"
-                >
-                  {peakLabel}
-                </text>
-              ) : null}
+              <text
+                x={
+                  geometry.peakX > frame.pad.left + plotW - 76
+                    ? geometry.peakX - 10
+                    : geometry.peakX + 10
+                }
+                y={Math.max(frame.pad.top + 16, geometry.peakYLoad - 14)}
+                textAnchor={geometry.peakX > frame.pad.left + plotW - 76 ? "end" : "start"}
+                className="v4-luecke-peak-micro num"
+              >
+                {peakLabel}
+              </text>
             </>
           ) : null}
         </svg>

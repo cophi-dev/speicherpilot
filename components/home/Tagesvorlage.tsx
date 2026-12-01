@@ -38,6 +38,7 @@ export function Tagesvorlage({ model }: { model: CompleteTagPageModel }) {
       fleetSoGerechnet={model.fleetSoGerechnet}
       startHero={model.startHero ?? null}
       startKarte={model.startKarte ?? null}
+      startWeekDays={model.startWeekDays}
       leitfrage={model.leitfrage}
       isStartSurface={model.isStartSurface}
     >
