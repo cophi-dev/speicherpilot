@@ -17,7 +17,7 @@ async function loadGermanyViewForTagCached(datum: string) {
 const cachedGermanyViewForTag = (datum: string) =>
   unstable_cache(
     () => loadGermanyViewForTagCached(datum),
-    ["germany-view-tag-v3", datum],
+    ["germany-view-tag-v4", datum],
     { revalidate: 1800 },
   );
 

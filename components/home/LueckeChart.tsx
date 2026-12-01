@@ -302,27 +302,15 @@ export function LueckeChart({
             const yMaxVal = geometry.yMax ?? 80;
             const yPos = frame.pad.top + (1 - gw / Math.max(1, yMaxVal)) * plotH;
             return (
-              <g key={`ygw-${gw}`}>
-                <line
-                  x1={frame.pad.left}
-                  x2={frame.pad.left + plotW}
-                  y1={yPos}
-                  y2={yPos}
-                  className="v4-luecke-grid"
-                  opacity={0.55}
-                />
-                <text
-                  x={frame.pad.left + 4}
-                  y={Math.max(frame.pad.top + 11, yPos - 4)}
-                  textAnchor="start"
-                  className="v4-luecke-axis num"
-                  fontSize={10}
-                  style={{ paintOrder: "stroke", stroke: "var(--bg)", strokeWidth: 3 }}
-                >
-                  {gw}
-                  {"\u00a0"}GW
-                </text>
-              </g>
+              <line
+                key={`ygw-line-${gw}`}
+                x1={frame.pad.left}
+                x2={frame.pad.left + plotW}
+                y1={yPos}
+                y2={yPos}
+                className="v4-luecke-grid"
+                opacity={0.55}
+              />
             );
           })}
           {hours.map((h) => {
@@ -352,6 +340,29 @@ export function LueckeChart({
           <path d={geometry.wsPath} className="v4-luecke-ws-line" fill="none" vectorEffect="non-scaling-stroke" />
           <path d={geometry.gapPath} fill={`url(#${patternId})`} className="v4-luecke-gap" />
           <path d={geometry.loadPath} className="v4-luecke-load" fill="none" vectorEffect="non-scaling-stroke" />
+          {[0, Math.round((geometry.yMax ?? 80) / 2), Math.round(geometry.yMax ?? 80)].map((gw) => {
+            const yMaxVal = geometry.yMax ?? 80;
+            const yPos = frame.pad.top + (1 - gw / Math.max(1, yMaxVal)) * plotH;
+            return (
+              <text
+                key={`ygw-label-${gw}`}
+                x={frame.pad.left + 4}
+                y={Math.max(frame.pad.top + 11, yPos - 4)}
+                textAnchor="start"
+                className="v4-luecke-axis num"
+                fontSize={10}
+                style={{
+                  paintOrder: "stroke",
+                  stroke: "var(--bg, #ffffff)",
+                  strokeWidth: 3.5,
+                  strokeLinejoin: "round",
+                }}
+              >
+                {gw}
+                {"\u00a0"}GW
+              </text>
+            );
+          })}
           {activeIndex != null ? (
             <line
               x1={xAtIndex(activeIndex)}
