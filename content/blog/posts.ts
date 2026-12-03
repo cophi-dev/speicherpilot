@@ -51,6 +51,20 @@ type PostFile = {
  */
 const POST_FILES: readonly PostFile[] = [
   {
+    slug: "fnav-am-80-mw-umspannwerk",
+    file: "fnav-am-80-mw-umspannwerk.md",
+    published: "2026-12-03",
+    publishedLabel: "03.12.2026",
+    hero: "a2",
+    inserts: [],
+    author: "Phillipp Zarindast",
+    footnote: {
+      stand: "03.12.2026",
+      citeHint: "Quellen in eckigen Klammern",
+      scope: "Gemeint sind Batterie-Großspeicher",
+    },
+  },
+  {
     slug: "netz-updates-kw-46",
     file: "netz-updates-kw-46.md",
     published: "2026-11-16",
